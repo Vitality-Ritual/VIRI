@@ -1113,7 +1113,7 @@ const EDIT_QUESTION_NOTES={
   '3':'At work, in a friendship, with money. Tell me yours.',
   '4':'Sweet or savory, tell me yours.',
   '5':'Your workout, your sleep, the to-do list. Tell me yours.',
-  '6':'Consistency, discipline, calm, invest. Tell me yours.'
+  '6':'Consistency, discipline, calm, investment. Tell me yours.'
 };
 let replySent=null;
 function replyPage(issue){
