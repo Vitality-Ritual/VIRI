@@ -2553,6 +2553,7 @@ section.arc-promo .arc-promo-inner > p:not(.arc-promo-kicker){font-size:16px;lin
 @media(min-width:720px){.chk-week{grid-template-columns:130px minmax(0,1fr)}}
 .chk-wk h3{font:italic 400 clamp(26px,4.4vw,32px)/1 var(--display);color:var(--ink);text-transform:none;letter-spacing:0;white-space:nowrap}
 .chk-dates{font:500 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:8px!important}
+.chk-intro,.article-prose .chk .chk-intro{font:300 16px/1.55 var(--body);color:var(--muted);margin:0 0 6px!important}
 .chk-tag{font:400 30px/1 var(--script);color:var(--taupe);margin-top:8px!important}
 .chk-now{display:inline-block;font:500 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--ink);border-radius:999px;padding:5px 10px;margin-top:10px}
 .chk ul{list-style:none}
