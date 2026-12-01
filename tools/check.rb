@@ -268,6 +268,19 @@ else
   end
 end
 
+# ------------------------------------------------------------------ free tools are graphics
+# Margaret, 1 Dec 2026: every free tool tile is an original graphic, never a photograph. A TOOLS entry with photo:
+# (or a credit:) is how a borrowed Pinterest picture got onto the Free Tools page.
+head 'free tools'
+tools_src = read('app.js')[/const TOOLS=\[.*?\n\];/m].to_s
+if tools_src.empty?
+  warn 'could not find the TOOLS array in app.js'
+elsif tools_src =~ /\b(photo|credit)\s*:/
+  fail "TOOLS has a #{$1}: entry. Free tools use an original graphic (img: or tile:), never a photograph."
+else
+  ok 'every free tool tile is a graphic'
+end
+
 # ------------------------------------------------------------------ summary
 puts
 if $failed.zero?
