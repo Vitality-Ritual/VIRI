@@ -38,28 +38,44 @@ def pool
 end
 def runway_hours; s = state; return 0 unless s['last_slot_et']; ((Time.parse(s['last_slot_et'] + ':00 UTC') - now_et) / 3600).floor; end
 
+# 3 Dec 2026 (Margaret: "15 pins instead of 24"): publishing slots are hourly at :30 from 7:30 AM to 9:30 PM ET = 15 a day.
+# (Until 5 Dec 2026 the already-scheduled queue is still the old 24/day.)
+SLOT_HOURS = (7..21).to_a
+def slots_after(t, n)
+  out = []; day = Time.utc(t.year, t.month, t.day)
+  while out.size < n
+    SLOT_HOURS.each { |h| s = day + h * 3600 + 1800; out << s if s > t && out.size < n }
+    day += 86400
+  end
+  out
+end
+# how many pins the queue should hold right now = slots still ahead of us up to last_slot_et
+def expected_queue; s = state; return 0 unless s['last_slot_et']; last = Time.parse(s['last_slot_et'] + ':00 UTC'); slots_after(now_et, 5000).take_while { |x| x <= last }.size; end
+
 cmd = ARGV[0]
 case cmd
 when 'status'
   s = state
-  puts "pool=#{pool.size} last_slot_et=#{s['last_slot_et']} runway_hours=#{runway_hours} last_upload=#{s['uploaded_at']} (#{s['rows']} rows)"
+  puts "pool=#{pool.size} last_slot_et=#{s['last_slot_et']} runway_hours=#{runway_hours} expected_queue=#{expected_queue} last_upload=#{s['uploaded_at']} (#{s['rows']} rows)"
 when 'plan'
   free = ARGV[1].to_i
   abort 'FREE must be > 0' if free <= 0
   s = state
   earliest = Time.utc(now_et.year, now_et.month, now_et.day, now_et.hour, 30) + 3 * 3600   # 3 h ahead, on the :30
-  start = s['last_slot_et'] ? [Time.parse(s['last_slot_et'] + ':00 UTC') + 3600, earliest].max : earliest
+  after = s['last_slot_et'] ? [Time.parse(s['last_slot_et'] + ':00 UTC'), earliest - 1].max : earliest - 1
   rows = pool.first(free)
   abort 'pool is empty' if rows.empty?
+  slots = slots_after(after, rows.size)
+  start = slots.first
   out = File.join(DIR, "topup-#{Time.now.strftime('%Y%m%d-%H%M')}.csv")
   CSV.open(out, 'w') do |csv|
     csv << ['Title', 'Media URL', 'Pinterest board', 'Thumbnail', 'Description', 'Link', 'Publish date', 'Keywords']
     rows.each_with_index do |r, i|
-      at = start + i * 3600 + ET       # ET wall clock -> UTC
+      at = slots[i] + ET               # ET wall clock -> UTC
       csv << [r['Title'], r['Media URL'], r['Pinterest board'], '', r['Description'], r['Link'], at.strftime('%Y-%m-%dT%H:%M:%S'), r['Keywords']]
     end
   end
-  puts "csv=#{out} rows=#{rows.size} first_et=#{fmt_et(start)} last_et=#{fmt_et(start + (rows.size - 1) * 3600)} pool_after=#{pool.size - rows.size}"
+  puts "csv=#{out} rows=#{rows.size} first_et=#{fmt_et(start)} last_et=#{fmt_et(slots.last)} pool_after=#{pool.size - rows.size}"
 when 'commit'
   csv = ARGV[1] or abort 'need CSV path'
   rows = CSV.read(csv, headers: true, encoding: 'UTF-8')
