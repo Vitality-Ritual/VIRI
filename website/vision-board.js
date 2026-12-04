@@ -61,6 +61,8 @@ Object.assign(LAYOUTS,{
     photos:[[250,0,260,316,50],[498,0,262,350,38],[0,316,262,300,55],[250,306,262,380,52],[500,340,260,310,36],[0,604,256,316,20],[244,660,256,260,70],[492,640,268,280,34]],
     cards:reuse('corners',[[[0,0,262,330],1.35],[[248,328,272,344],1.3],[[486,738,274,182],1.35]])}
 });
+/* on the lock-screen version no card goes above this line, so the clock stays clear */
+const CLOCK=218;
 const LOOKS={phone:['three','note','corners'],laptop:['laptop','laptopThree','laptopNote','laptopCorners'],print:['print','printThree','printNote','printCorners']};
 const THUMB={phone:[172,373],laptop:[330,207],print:[170,220]};
   /* what the downloads page offers */
@@ -252,8 +254,9 @@ function mount(root,env={}){
   const samples={},examples={};
   const state={format:'phone',look:{phone:'three',laptop:'laptop',print:'print'},pool:[],over:{},views:{},text:{},tone:'designed',font:'designed',target:'all',per:{},
     useSamples:!!env.samples,repeat:!env.samples,lock:false,sel:null,email:null,
-    count:{phone:null,laptop:null,print:null},order:{}};
+    count:{phone:null,laptop:null,print:null},order:{},pos:{}};
   const key=()=>state.look[state.format];
+  const clampTo=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   /* photos = the spaces on the board. slots[src(i)] = which photo sits in space i, so shuffling and
      swapping move a photo together with its crop and zoom. */
   function layout(k=key(),lock=state.lock){
@@ -265,9 +268,13 @@ function mount(root,env={}){
     const cards=L.cards.map((c,i)=>{
       const saved=(state.text[L.family]||{})[i]||{};
       const own=(state.per[L.family]||{})[i]||{};
-      return{...c,...saved,tone:own.tone||state.tone,font:own.font||state.font,box:v&&L.lock.cards[i]?L.lock.cards[i]:c.box};
+      let box=v&&L.lock.cards[i]?L.lock.cards[i]:c.box;
+      const at=(state.pos[k]||{})[i];
+      if(at)box=[clampTo(at[0]*L.w-box[2]/2,0,L.w-box[2]),clampTo(at[1]*L.h-box[3]/2,v?CLOCK:0,L.h-box[3]),box[2],box[3]];
+      return{...c,...saved,tone:own.tone||state.tone,font:own.font||state.font,box};
     });
-    return{...L,photos,cards,slots,src,orderKey};
+    const lift=i=>((state.pos[k]||{})[i]||[])[2]||0,stack=cards.map((c,i)=>i).sort((a,b)=>lift(a)-lift(b));
+    return{...L,photos,cards,slots,src,orderKey,stack};
   }
   const viewOf=(k,i,slot)=>{const v=state.views[k]||(state.views[k]={});return v[i]||(v[i]={fx:.5,fy:slot[5]!=null?slot[5]:.5,zoom:1});};
   const hasOwn=()=>state.pool.length>0||Object.values(state.over).some(o=>Object.values(o).some(Boolean));
@@ -293,7 +300,7 @@ function mount(root,env={}){
         g.strokeStyle='#7d6d60';g.lineWidth=1.2*kx;g.beginPath();g.moveTo(cx-r,cy);g.lineTo(cx+r,cy);g.moveTo(cx,cy-r);g.lineTo(cx,cy+r);g.stroke();
       }
     });
-    L.cards.forEach(c=>drawCard(g,L,c,sb(c.box),kx));
+    L.stack.forEach(i=>drawCard(g,L,L.cards[i],sb(L.cards[i].box),kx));
     if(opts.preview&&state.lock&&state.format==='phone'){
       g.save();g.font=`400 ${78*kx}px ${SANS}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
       g.shadowColor='rgba(40,28,16,.6)';g.shadowBlur=14*kx;g.fillText('9:41',W/2,128*ky);
@@ -352,6 +359,11 @@ function mount(root,env={}){
         <p class="vb-field" id="vb-font-label">Font</p>
         <div class="vb-fonts" role="group" aria-labelledby="vb-font-label">${Object.entries(FACES).map(([id,F])=>`<button type="button" data-font="${id}" style="font-family:${F.family.replace(/"/g,"'")};${F.italic?'font-style:italic;':''}${id==='script'?'font-size:22px;':''}">${F.name}</button>`).join('')}</div>
       </section>
+<section><h3>Place your cards</h3>
+  <p class="vb-hint">Drag any card to put it wherever you like on your board.</p>
+  <canvas id="vb-place" role="img" aria-label="Your whole board. Drag a card to move it."></canvas>
+  <button type="button" class="vb-link" id="vb-unplace" hidden>Put the cards back</button>
+</section>
       <section><h3>Save it</h3>
         <button type="button" class="vb-main" id="vb-save">Save my board</button>
         <p class="vb-hint" id="vb-status">Your photos stay on this device. Nothing is uploaded.</p>
@@ -393,7 +405,7 @@ function mount(root,env={}){
       const L=layout(),cssW=canvas.clientWidth||360,dpr=Math.min(window.devicePixelRatio||1,2);
       const W=Math.round(cssW*dpr),H=Math.round(W*L.out[1]/L.out[0]);
       if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
-      paint(g,W,H,key(),{preview:true});drawCards();};
+      paint(g,W,H,key(),{preview:true});drawCards();drawPlace();};
     requestAnimationFrame(run);setTimeout(run,120);
   }
   /* the cards on their own, over one of the board's photos, so a color or font can be judged up close */
@@ -425,6 +437,63 @@ function mount(root,env={}){
       y+=rowH[n]+gap;
     });
     q('#vb-cardview-hint').textContent=L.cards.length<2?'':one?'Styling this card only. Tap it to go back to all cards.':'Tap a card to style just that one.';
+  }
+  /* moving the cards: a second view of the whole board where each card can be dragged anywhere */
+  const PLACE_WIDTH={phone:270,laptop:440,print:340};
+  let carried=null;
+  function drawPlace(){
+    const view=q('#vb-place'),L=layout(),k=key();
+    const room=view.parentNode.clientWidth||PLACE_WIDTH[state.format],W=Math.min(PLACE_WIDTH[state.format],room),H=Math.round(W*L.h/L.w);
+    const dpr=Math.min(window.devicePixelRatio||1,2),cw=Math.round(W*dpr),ch=Math.round(H*dpr);
+    if(view.width!==cw||view.height!==ch){view.width=cw;view.height=ch;}
+    view.style.width=W+'px';view.style.height=H+'px';view.dataset.format=state.format;
+    const c=view.getContext('2d'),kx=cw/L.w,keep=state.sel;state.sel=null;
+    paint(c,cw,ch,k,{preview:true});state.sel=keep;
+    L.stack.forEach(i=>{
+      const [x,y,w,h]=L.cards[i].box.map(n=>n*kx),inset=2*dpr;
+      c.save();c.lineWidth=(carried===i?2.5:1.2)*dpr;c.strokeStyle='#fff';c.strokeRect(x+inset,y+inset,w-2*inset,h-2*inset);
+      c.setLineDash([5*dpr,4*dpr]);c.strokeStyle='#5a4433';c.strokeRect(x+inset,y+inset,w-2*inset,h-2*inset);c.restore();
+    });
+    q('#vb-unplace').hidden=!Object.keys(state.pos[k]||{}).length;
+  }
+  const boardPoint=(el,e)=>{const r=el.getBoundingClientRect(),L=layout();return[(e.clientX-r.left)/r.width*L.w,(e.clientY-r.top)/r.height*L.h];};
+  function cardAt(x,y){
+    const L=layout();
+    for(const i of [...L.stack].reverse()){const [bx,by,w,h]=L.cards[i].box;if(x>=bx&&x<=bx+w&&y>=by&&y<=by+h)return i;}
+    return null;
+  }
+  function moveCard(i,cx,cy){
+    const L=layout(),k=key(),[,,w,h]=L.cards[i].box,top=state.lock&&L.lock?CLOCK:0;
+    const moved=state.pos[k]||(state.pos[k]={}),above=Math.max(0,...Object.entries(moved).filter(([j])=>+j!==i).map(([,p])=>p[2]));
+    moved[i]=[clampTo(cx,w/2,L.w-w/2)/L.w,clampTo(cy,top+h/2,L.h-h/2)/L.h,above+1];
+    draw();
+  }
+  /* mouse: drag on either view. Touch: only on the placing view, so the big preview still scrolls the page */
+  function draggable(el,touch){
+    let held=null;
+    el.addEventListener('pointerdown',e=>{
+      if(e.button||(!touch&&e.pointerType!=='mouse'))return;
+      const [x,y]=boardPoint(el,e),i=cardAt(x,y);if(i==null)return;
+      const [bx,by,w,h]=layout().cards[i].box;
+      held={i,x,y,dx:x-bx-w/2,dy:y-by-h/2,going:false};
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    el.addEventListener('pointermove',e=>{
+      const [x,y]=boardPoint(el,e);
+      if(!held){if(e.pointerType==='mouse')el.style.cursor=cardAt(x,y)!=null?'grab':'';return;}
+      if(!held.going&&Math.hypot(x-held.x,y-held.y)<4)return;
+      held.going=true;carried=held.i;el.style.cursor='grabbing';if(el===canvas)moved=true;
+      moveCard(held.i,x-held.dx,y-held.dy);
+    });
+    ['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>{
+      if(!held)return;const went=held.going;held=null;carried=null;el.style.cursor='';
+      if(went){draw();drawLooks();}
+    }));
+    if(touch){
+      const hold=e=>{if(e.touches.length===1&&e.cancelable&&(held||cardAt(...boardPoint(el,e.touches[0]))!=null))e.preventDefault();};
+      el.addEventListener('touchstart',hold,{passive:false});el.addEventListener('touchmove',hold,{passive:false});
+      el.addEventListener('contextmenu',e=>e.preventDefault());
+    }
   }
   function drawLooks(){
     const wrapEl=q('#vb-looks'),f=state.format,list=LOOKS[f];
@@ -564,17 +633,19 @@ function mount(root,env={}){
     if(!hitCard)return;
     state.target=state.target==='all'?String(hitCard.i):'all';styling();draw();
   });
-  q('#vb-reset').addEventListener('click',()=>{Object.assign(state,{pool:[],over:{},views:{},text:{},tone:'designed',font:'designed',target:'all',per:{},useSamples:!!env.samples,repeat:!env.samples,lock:false,sel:null,count:{phone:null,laptop:null,print:null},order:{}});say('Your photos stay on this device. Nothing is uploaded.');refresh();});
+  q('#vb-reset').addEventListener('click',()=>{Object.assign(state,{pool:[],over:{},views:{},text:{},tone:'designed',font:'designed',target:'all',per:{},useSamples:!!env.samples,repeat:!env.samples,lock:false,sel:null,count:{phone:null,laptop:null,print:null},order:{},pos:{}});say('Your photos stay on this device. Nothing is uploaded.');refresh();});
 
   const point=e=>{const r=canvas.getBoundingClientRect(),L=layout();return[(e.clientX-r.left)/r.width*L.w,(e.clientY-r.top)/r.height*L.h];};
   const inside=(b,x,y)=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
   function hit(x,y){
     const L=layout();
-    for(let i=L.cards.length-1;i>=0;i--)if(inside(L.cards[i].box,x,y))return{type:'card',i};
+    for(const i of [...L.stack].reverse())if(inside(L.cards[i].box,x,y))return{type:'card',i};
     for(let i=L.photos.length-1;i>=0;i--)if(inside(L.photos[i],x,y))return{type:'photo',i};
     return null;
   }
   let drag=null,moved=false;
+  draggable(canvas,false);draggable(q('#vb-place'),true);
+  q('#vb-unplace').addEventListener('click',()=>{delete state.pos[key()];draw();drawLooks();});
   canvas.addEventListener('pointerdown',e=>{
     moved=false;const [x,y]=point(e),h=hit(x,y);
     if(!h||!state.sel||state.sel.type!=='photo'||h.type!=='photo'||h.i!==state.sel.i)return;
