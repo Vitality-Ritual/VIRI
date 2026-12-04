@@ -63,6 +63,27 @@ Object.assign(LAYOUTS,{
 });
 /* on the lock-screen version no card goes above this line, so the clock stays clear */
 const CLOCK=218;
+/* "Need some help?": card ideas by theme, plus a longer one per theme for the note card */
+const IDEAS={
+  confidence:{name:'Confidence',
+    lines:['Back yourself first.','Walk in like you belong.','I am allowed to want more.','Be the proof.','Quiet confidence, loud results.','I trust the way I’m going.','Do it nervous.','Take up your space.','My opinion of me counts most.','Brave looks good on you.'],
+    notes:['You already have more in you than you give yourself credit for. Say the idea out loud. Apply anyway. Wear the thing. The confidence shows up after you do.','This year you stop waiting to feel ready. You raise your hand, you ask the question, and you let yourself be seen while you’re still learning.']},
+  career:{name:'Career',
+    lines:['Ask for the thing.','Make the work speak.','New title, same heart.','I am ready for the next role.','Send the email.','Build something that is mine.','Rooms I used to dream about.','Learn it, then lead it.','My name in good rooms.','Promotion energy.'],
+    notes:['Keep a list of what you did well, even on slow weeks. Ask for the project, the raise and the introduction. The next step is closer than it looks from your desk.','You are allowed to be ambitious and kind in the same meeting. Do careful work, speak up about it, and go after the role that scares you a little.']},
+  wellness:{name:'Wellness',
+    lines:['Rest is part of the plan.','Water, sleep, sunlight.','Move because it feels good.','Strong and well rested.','A calm mind, a full life.','One walk can change a day.','I keep promises to my body.','Slow mornings, clear head.','Nourish, don’t punish.','Early nights, bright days.'],
+    notes:['Drink the water, take the walk and go to bed on time more often than not. Nothing has to be perfect. You just keep coming back to the things that make you feel like you.','Treat your body like someone you love. Feed it well, move it often and let it rest without earning it first.']},
+  money:{name:'Money',
+    lines:['Pay future me first.','Save for the life I want.','Money is a skill I’m learning.','Spend it on what I love.','A full savings account.','Debt down, freedom up.','Check the account, no fear.','I can afford my goals.','Invest a little, often.','Calm about money.'],
+    notes:['Look at the numbers, even when you’d rather not. Move a little into savings every payday and let it add up. Future you is going to be so relieved.','You don’t need to get it all right this month. Pick one goal, give it a name and put something toward it every time you get paid.']},
+  love:{name:'Love & friends',
+    lines:['Love that feels easy.','Call the people you miss.','Be the friend who shows up.','More long dinners.','I am loved and I love well.','Choose people who choose me.','Plans that actually happen.','A table full of favorites.','Say it while you can.','Good company, always.'],
+    notes:['Text first. Book the dinner. Remember the birthday. The people you love are worth the effort, and the right ones will meet you halfway.','Make room for people who leave you feeling more like yourself. Show up for them, let them show up for you, and say the kind thing out loud.']},
+  adventure:{name:'Travel & adventure',
+    lines:['Book the trip.','Say yes to somewhere new.','Passport full, heart full.','Take the long way.','A new city this year.','Collect good mornings.','Go before you feel ready.','Window seat, big plans.','Try one new thing a month.','My life, wide open.'],
+    notes:['Pick the place and put a date on it. Save a little, look up the flights and tell someone so it becomes real. You will never regret the photos.','Not every adventure needs a passport. Take the class, try the restaurant, drive somewhere new on a Saturday and see who you are there.']}
+};
 const LOOKS={phone:['three','note','corners'],laptop:['laptop','laptopThree','laptopNote','laptopCorners'],print:['print','printThree','printNote','printCorners']};
 const THUMB={phone:[172,373],laptop:[330,207],print:[170,220]};
   /* what the downloads page offers */
@@ -348,6 +369,18 @@ function mount(root,env={}){
       <section><h3>Write your words</h3>
         <p class="vb-hint">If you already have Pinterest quotes that inspire you, simply write the quote here.</p>
         <div id="vb-words"></div>
+        <div class="vb-help">
+          <button type="button" class="vb-small" id="vb-help-toggle" aria-expanded="false" aria-controls="vb-help">Need some help?</button>
+          <div class="vb-help-panel" id="vb-help" hidden>
+            <p class="vb-hint">Pick a theme, then tap a quote to put it on your board.</p>
+            <div class="vb-row" role="group" aria-label="Theme">${Object.entries(IDEAS).map(([id,t])=>`<button type="button" class="vb-theme" data-theme="${id}">${t.name}</button>`).join('')}</div>
+            <label class="vb-field" for="vb-help-card" id="vb-help-label">Put it on</label>
+            <select id="vb-help-card"></select>
+            <div class="vb-quotes" id="vb-quotes"></div>
+            <div class="vb-row"><button type="button" class="vb-link" id="vb-more">Show me more</button></div>
+            <p class="vb-hint" id="vb-help-said" role="status" aria-live="polite"></p>
+          </div>
+        </div>
       </section>
       <section><h3>Style your cards</h3>
         <label class="vb-field" for="vb-target">Change</label>
@@ -522,6 +555,44 @@ function mount(root,env={}){
         box.append(l,t);
       });
     });
+    helpCards();
+  }
+  /* quote ideas: three at a time from a shuffled deck per theme, so "more" doesn't repeat until the deck runs out */
+  const help={theme:'confidence',card:0,decks:{},shown:[],kind:null};
+  function deal(){
+    const L=layout(),letter=(L.cards[help.card]||{}).style==='letter',kind=letter?'notes':'lines',id=`${help.theme}/${kind}`;
+    const take=letter?1:3,all_=IDEAS[help.theme][kind];
+    let deck=help.decks[id]||[];
+    if(deck.length<take){
+      const fresh=all_.filter(t=>!deck.includes(t)&&!help.shown.includes(t));
+      const pool=fresh.length?fresh:all_.filter(t=>!deck.includes(t));
+      deck=deck.concat(pool.map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]));
+    }
+    help.shown=deck.slice(0,take);help.decks[id]=deck.slice(take);help.kind=id;
+    quotes();
+  }
+  function quotes(){
+    const box=q('#vb-quotes');box.textContent='';
+    help.shown.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='vb-quote';b.textContent=t;b.addEventListener('click',()=>useQuote(t));box.appendChild(b);});
+    all('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===help.theme));
+  }
+  function helpCards(){
+    const L=layout(),sel=q('#vb-help-card');
+    if(!L.cards[help.card])help.card=0;
+    sel.innerHTML=L.cards.map((c,i)=>`<option value="${i}">${c.at}</option>`).join('');sel.value=help.card;
+    sel.hidden=q('#vb-help-label').hidden=L.cards.length<2;
+    if(help.look!==key()){help.look=key();q('#vb-help-said').textContent='';}
+    if(!q('#vb-help').hidden){
+      const kind=`${help.theme}/${L.cards[help.card].style==='letter'?'notes':'lines'}`;
+      if(kind!==help.kind)deal();else quotes();
+    }
+  }
+  function useQuote(t){
+    const L=layout(),i=help.card,c=L.cards[i],field=c.style==='letter'?'body':'text';
+    const s=state.text[L.family]||(state.text[L.family]={});(s[i]||(s[i]={}))[field]=t;
+    help.card=(i+1)%L.cards.length;
+    words();draw();drawLooks();
+    q('#vb-help-said').textContent=L.cards.length<2?'Added to your note.':`Added to your ${c.at.toLowerCase()}. The next one goes on your ${L.cards[help.card].at.toLowerCase()}.`;
   }
   /* color and font apply to every card, or to the one picked in "Change" */
   function styling(){
@@ -611,6 +682,13 @@ function mount(root,env={}){
       const L=layout(),at=L.photos.findIndex((p,i)=>L.src(i)===target);state.sel=at<0?null:{type:'photo',i:at};refresh();
     }catch(err){q('#vb-count').textContent='That photo couldn’t be opened. Try a JPEG, PNG or screenshot.';}
   });
+  q('#vb-help-toggle').addEventListener('click',e=>{
+    const p=q('#vb-help');p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',!p.hidden);
+    if(!p.hidden){q('#vb-help-said').textContent='';helpCards();}
+  });
+  all('[data-theme]').forEach(b=>b.addEventListener('click',()=>{help.theme=b.dataset.theme;deal();}));
+  q('#vb-more').addEventListener('click',deal);
+  q('#vb-help-card').addEventListener('change',e=>{help.card=+e.target.value;q('#vb-help-said').textContent='';helpCards();});
   q('#vb-add').addEventListener('click',()=>q('#vb-file').click());
   q('#vb-start').addEventListener('click',()=>q('#vb-file').click());
   q('#vb-replace').addEventListener('click',()=>{target=layout().src(state.sel.i);q('#vb-one').click();});
