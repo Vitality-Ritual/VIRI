@@ -563,7 +563,7 @@ function toolArticle(a){
           <p class="standfirst">${escapeHTML(a.desc)}</p>
           <p class="byline"><time datetime="${a.date}">${fmtLong(a.date)}</time><span class="byline-dot" aria-hidden="true">&middot;</span><span>By ${escapeHTML(a.author)}</span></p>
         </div>
-        ${PIN_CREDIT.has(a.id)?`<figure class="article-figure has-credit"><div class="figure-frame"><img src="${A+(a.leadImg||a.img)}" alt="${escapeHTML(a.desc)}"></div><figcaption class="figure-credit">Image courtesy of Pinterest</figcaption></figure>`:`<figure class="article-figure"><img src="${A+(a.leadImg||a.img)}" alt="${escapeHTML(a.desc)}"></figure>`}
+        ${PIN_CREDIT.has(a.id)?`<figure class="article-figure has-credit"><div class="figure-frame"><picture>${a.leadImg?`<source media="(max-width:900px)" srcset="${A+a.leadImg}">`:""}<img src="${A+a.img}" alt="${escapeHTML(a.desc)}"></picture></div><figcaption class="figure-credit">Image courtesy of Pinterest</figcaption></figure>`:`<figure class="article-figure"><img src="${A+a.img}" alt="${escapeHTML(a.desc)}"></figure>`}
       </header>
       <div class="article-prose tool-intro">${before}</div>
       <div id="vb-root"></div>
