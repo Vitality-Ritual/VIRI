@@ -54,6 +54,8 @@
 .vb-cardview canvas{display:block;max-width:100%;cursor:pointer}
 .vb-cardview figcaption{font-size:12.5px;color:var(--muted)}
 .vb-cardview figcaption:empty{display:none}
+#vb-place{display:block;max-width:100%;align-self:center;background:#c9bfb1;box-shadow:0 14px 30px -18px rgba(59,50,42,.6);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#vb-place[data-format=phone]{border-radius:20px}
 .vb-swatches{display:flex;flex-wrap:wrap;gap:11px;padding:3px}
 .vb-swatches button,.vb-own{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);padding:0;flex:none}
 .vb-swatches .vb-auto{background:linear-gradient(135deg,#f4efe6 0 50%,#8d7564 50% 100%)}
