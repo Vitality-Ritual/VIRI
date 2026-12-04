@@ -56,6 +56,15 @@
 .vb-cardview figcaption:empty{display:none}
 #vb-place{display:block;max-width:100%;align-self:center;background:#c9bfb1;box-shadow:0 14px 30px -18px rgba(59,50,42,.6);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #vb-place[data-format=phone]{border-radius:20px}
+.vb-help{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.vb-help-panel{width:100%;background:var(--paper);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:11px;align-items:flex-start}
+.vb .vb-theme{border:1px solid var(--line-2);background:transparent;color:var(--ink);padding:7px 11px;font-size:13px}
+.vb .vb-theme[aria-pressed=true]{background:var(--taupe);border-color:var(--taupe);color:var(--on-dark)}
+#vb-help-card{background:var(--cream-2);border:1px solid var(--line);padding:8px 10px;font:300 15px var(--body);color:var(--ink);min-width:180px}
+.vb-quotes{width:100%;display:flex;flex-direction:column;gap:8px}
+.vb .vb-quote{width:100%;text-align:left;background:var(--cream-2);border:1px solid var(--line);color:var(--ink);padding:11px 14px;font:400 17px/1.45 var(--display)}
+.vb .vb-quote:hover{border-color:var(--cocoa)}
+#vb-help-said:empty{display:none}
 .vb-swatches{display:flex;flex-wrap:wrap;gap:11px;padding:3px}
 .vb-swatches button,.vb-own{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);padding:0;flex:none}
 .vb-swatches .vb-auto{background:linear-gradient(135deg,#f4efe6 0 50%,#8d7564 50% 100%)}
