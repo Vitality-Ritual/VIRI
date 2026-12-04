@@ -1,7 +1,7 @@
 /* The 2027 Vision Board Maker. Everything is drawn on one canvas, so what the reader sees is
    exactly what they save. Photos stay in the browser; nothing is uploaded.
    Saving asks for an email first, which joins the VIRI Edit list, then opens the downloads page.
-   VBOARD.mount(element, {samples:{n:dataURL}|null, save:async(blob,filename)=>message,
+   VBOARD.mount(element, {samples:{n:dataURL}|null, examples:{n:url}|null (shown, never saved), save:async(blob,filename)=>message,
      subscribe:async(email)=>({data}|{error:{message}}), previewNote:string}) */
 const VBOARD=(()=>{
 
@@ -249,7 +249,7 @@ function boardRect(opt,L){
   const stepperHTML='<div class="vb-howmany" role="group" aria-label="How many photos"><span>Photos</span><button type="button" data-step="-1" aria-label="Fewer photos">−</button><output></output><button type="button" data-step="1" aria-label="More photos">+</button><button type="button" class="vb-link" data-step="0">Back to the designed number</button></div>';
 
 function mount(root,env={}){
-  const samples={};
+  const samples={},examples={};
   const state={format:'phone',look:{phone:'three',laptop:'laptop',print:'print'},pool:[],over:{},views:{},text:{},tone:'designed',font:'designed',target:'all',per:{},
     useSamples:!!env.samples,repeat:!env.samples,lock:false,sel:null,email:null,
     count:{phone:null,laptop:null,print:null},order:{}};
@@ -270,12 +270,14 @@ function mount(root,env={}){
     return{...L,photos,cards,slots,src,orderKey};
   }
   const viewOf=(k,i,slot)=>{const v=state.views[k]||(state.views[k]={});return v[i]||(v[i]={fx:.5,fy:slot[5]!=null?slot[5]:.5,zoom:1});};
+  const hasOwn=()=>state.pool.length>0||Object.values(state.over).some(o=>Object.values(o).some(Boolean));
   function photoFor(k,i,slot){
     const o=(state.over[k]||{});
     if(i in o)return o[i];
     if(state.pool[i])return state.pool[i];
     if(state.useSamples&&samples[slot[4]])return samples[slot[4]];
     if(state.repeat&&state.pool.length)return state.pool[i%state.pool.length];
+    if(examples[slot[4]]&&!hasOwn())return examples[slot[4]];
     return null;
   }
   function paint(g,W,H,k,opts={}){
@@ -327,6 +329,7 @@ function mount(root,env={}){
     </div>
     <div class="vb-controls">
       <section id="vb-looks-wrap"><h3>Pick a look</h3><div class="vb-looks" id="vb-looks"></div>
+        <p class="vb-credit" id="vb-credit" hidden>Example images courtesy of Pinterest</p>
         <label class="vb-check" for="vb-lock" id="vb-lock-row"><input type="checkbox" id="vb-lock">Leave room for the lock-screen clock</label></section>
       <section><h3>Add your photos</h3>
         ${stepperHTML}
@@ -496,10 +499,11 @@ function mount(root,env={}){
   }
   function counts(){
     const L=layout(),k=key(),n=L.photos.length;
-    q('#vb-start').hidden=state.useSamples||!!state.pool.length||Object.values(state.over).some(o=>Object.values(o).some(Boolean));
+    q('#vb-start').hidden=state.useSamples||hasOwn();
+    q('#vb-credit').hidden=!env.examples||hasOwn();
     const mine=L.photos.filter((p,i)=>{const img=imageAt(L,k,i);return img&&state.pool.concat(Object.values(state.over[k]||{})).includes(img);}).length;
     const own=new Set(state.pool.concat(Object.values(state.over[k]||{})).filter(Boolean)).size;
-    q('#vb-count').textContent=!own&&!state.useSamples?`This board has ${n} spaces. Add your photos to fill them.`
+    q('#vb-count').textContent=!own&&!state.useSamples?(env.examples?`The photos shown are examples. Add yours to fill the ${n} spaces.`:`This board has ${n} spaces. Add your photos to fill them.`)
       :state.repeat&&own&&own<mine?`${own} ${own===1?'photo':'photos'} added, repeated to fill ${n} spaces. Add more, or use fewer spaces.`
       :`${mine} of ${n} spaces have your photos.`;
   }
@@ -596,9 +600,9 @@ function mount(root,env={}){
       return;
     }
     const L=layout();
+    /* nothing added yet (blank or an example): take several at once, so they carry across all the boards */
+    if(!hasOwn()&&!state.useSamples){q('#vb-file').click();return;}
     if(!imageAt(L,key(),h.i)){
-      /* nothing added yet: take several at once, so they carry across all the boards */
-      if(!state.pool.length&&!state.useSamples){q('#vb-file').click();return;}
       target=L.src(h.i);q('#vb-one').click();return;
     }
     state.sel=h;selectionPanel();draw();
@@ -768,8 +772,7 @@ function mount(root,env={}){
   }
   q('#vb-save').addEventListener('click',()=>{
     state.sel=null;
-    const added=state.pool.length||Object.values(state.over).some(o=>Object.values(o).some(Boolean));
-    if(!added&&!state.useSamples){say('Add a photo or two first, then save your board.');draw();return;}
+    if(!hasOwn()&&!state.useSamples){say('Add a photo or two first, then save your board.');draw();return;}
     if(state.email){ready();return;}
     q('#vb-mail-msg').textContent=env.previewNote?'Preview: any email works here, and nothing is sent.':'';
     show('gate');
@@ -790,9 +793,9 @@ function mount(root,env={}){
   refresh();
   const fonts=document.fonts?Promise.all(FONTS.map(f=>document.fonts.load(f).catch(()=>{}))):Promise.resolve();
   fonts.then(()=>{draw();drawLooks();});
-  if(env.samples)Object.entries(env.samples).forEach(([n,src])=>{
-    const img=new Image();img.onload=()=>{samples[n]=img;draw();drawLooks();counts();};img.src=src;
-  });
+  [[env.samples,samples],[env.examples,examples]].forEach(([from,to])=>Object.entries(from||{}).forEach(([n,src])=>{
+    const img=new Image();img.onload=()=>{to[n]=img;draw();drawLooks();counts();};img.src=src;
+  }));
   if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe(canvas);
   return{state,redraw:refresh,paint,compose};
 }

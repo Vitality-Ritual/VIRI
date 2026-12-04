@@ -39,6 +39,7 @@
 .vb-looks canvas{width:100%;height:auto;border-radius:12px;border:3px solid transparent}
 .vb-looks button[aria-pressed=true]{color:var(--ink)}
 .vb-looks button[aria-pressed=true] canvas{border-color:var(--cocoa)}
+.vb-credit{margin:0;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);opacity:.85}
 .vb-check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
 .vb-check input{width:17px;height:17px;accent-color:var(--taupe);margin:0;flex:none}
 .vb-main{border:1px solid var(--taupe);background:var(--taupe);color:var(--on-dark);padding:14px 28px;font-size:10px;letter-spacing:.22em;text-transform:uppercase}
