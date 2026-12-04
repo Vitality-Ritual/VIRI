@@ -13,7 +13,7 @@ require 'base64'
 
 REPO = 'Vitality-Ritual/ViRi'
 ROOT = File.expand_path('..', __dir__)               # project/
-SITE = %w[app.js db.js explore-data.js styles.css index.html]
+SITE = %w[app.js db.js explore-data.js styles.css index.html vision-board.js vision-board.css]
 TOKEN = File.read(File.expand_path('~/.config/viri/gh_token.txt')).strip
 
 def api(method, path, body = nil, tries = 4)

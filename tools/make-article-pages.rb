@@ -57,6 +57,11 @@ arts.each do |a|
       out << "website/#{og_rel}"
     end
   end
+  # an article with no pin yet can bring its own share image as assets/og/<id>.jpg
+  if og_rel.nil? && File.exist?(File.join(WEB, "assets/og/#{a[:id]}.jpg"))
+    og_rel = "assets/og/#{a[:id]}.jpg"
+    out << "website/#{og_rel}"
+  end
   desc = pin_desc[a[:id]] || a[:desc]
   url = "#{SITE}/read/#{a[:id]}/"
   meta = [
