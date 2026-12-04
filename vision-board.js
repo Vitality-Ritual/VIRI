@@ -275,7 +275,7 @@ function mount(root,env={}){
   const samples={},examples={};
   const state={format:'phone',look:{phone:'three',laptop:'laptop',print:'print'},pool:[],over:{},views:{},text:{},tone:'designed',font:'designed',target:'all',per:{},
     useSamples:!!env.samples,repeat:!env.samples,lock:false,sel:null,email:null,
-    count:{phone:null,laptop:null,print:null},order:{},pos:{}};
+    count:{phone:null,laptop:null,print:null},order:{},pos:{},size:{},pick:null};
   const key=()=>state.look[state.format];
   const clampTo=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   /* photos = the spaces on the board. slots[src(i)] = which photo sits in space i, so shuffling and
@@ -283,8 +283,9 @@ function mount(root,env={}){
   function layout(k=key(),lock=state.lock){
     const L=LAYOUTS[k],v=lock&&L.lock,n=state.count[formatOf(k)],custom=!!n&&n!==L.photos.length;
     const slots=custom?arrange(k,n):L.photos.concat((L.lock&&L.lock.photos)||[]);
-    const photos=custom?slots:slots.slice(0,L.photos.length+(v&&L.lock.photos?L.lock.photos.length:0));
-    const orderKey=`${k}/${custom?n:'designed'}`,order=state.order[orderKey]||{};
+    const orderKey=`${k}/${custom?n:'designed'}`,order=state.order[orderKey]||{},sized=state.size[orderKey]||{};
+    const photos=(custom?slots:slots.slice(0,L.photos.length+(v&&L.lock.photos?L.lock.photos.length:0))).map((p,i)=>sized[i]?[...sized[i].slice(0,4),p[4],p[5]]:p);
+    const rise=i=>(sized[i]||[])[4]||0,pstack=photos.map((p,i)=>i).sort((a,b)=>rise(a)-rise(b));
     const src=i=>i in order?order[i]:i;
     const cards=L.cards.map((c,i)=>{
       const saved=(state.text[L.family]||{})[i]||{};
@@ -295,7 +296,7 @@ function mount(root,env={}){
       return{...c,...saved,tone:own.tone||state.tone,font:own.font||state.font,box};
     });
     const lift=i=>((state.pos[k]||{})[i]||[])[2]||0,stack=cards.map((c,i)=>i).sort((a,b)=>lift(a)-lift(b));
-    return{...L,photos,cards,slots,src,orderKey,stack};
+    return{...L,photos,cards,slots,src,orderKey,stack,pstack};
   }
   const viewOf=(k,i,slot)=>{const v=state.views[k]||(state.views[k]={});return v[i]||(v[i]={fx:.5,fy:slot[5]!=null?slot[5]:.5,zoom:1});};
   const hasOwn=()=>state.pool.length>0||Object.values(state.over).some(o=>Object.values(o).some(Boolean));
@@ -308,11 +309,40 @@ function mount(root,env={}){
     if(examples[slot[4]]&&!hasOwn())return examples[slot[4]];
     return null;
   }
+  /* the four round grips on a photo being resized; kept on the board even when the photo touches its edge,
+     and pulled further in where the screen's rounded corner (radius R) would cut one off */
+  const CORNERS=[[0,0],[1,0],[0,1],[1,1]];
+  const roundness=el=>(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0)/(el.getBoundingClientRect().width||1);
+  function gripAt(px,py,r,W,H,R){
+    const x=clampTo(px,r,W-r),y=clampTo(py,r,H-r),d=Math.max(r,R-(R-r)*.7);
+    return (x<R||x>W-R)&&(y<R||y>H-R)?[clampTo(x,d,W-d),clampTo(y,d,H-d)]:[x,y];
+  }
+  function handles(g,[x,y,w,h],r,W,H){
+    const R=roundness(g.canvas)*W;
+    CORNERS.forEach(([a,b])=>{
+      g.save();g.beginPath();g.arc(...gripAt(x+a*w,y+b*h,r,W,H,R),r,0,Math.PI*2);
+      g.fillStyle='#fff';g.shadowColor='rgba(30,22,14,.45)';g.shadowBlur=r*.7;g.fill();g.shadowBlur=0;
+      g.lineWidth=r*.28;g.strokeStyle='#5a4433';g.stroke();g.restore();
+    });
+  }
+  /* laid over every on-screen board while it is being built, so a screenshot is no substitute for saving.
+     Finished boards (compose) never get it. */
+  function watermark(g,W,H){
+    const size=Math.max(9,Math.min(W,H)*.044),text='THE VIRI EDIT  ·  DRAFT',sp=size*.2,reach=Math.hypot(W,H)/2;
+    g.save();g.translate(W/2,H/2);g.rotate(-Math.PI/6);
+    g.font=`500 ${size}px ${SANS}`;g.textBaseline='middle';g.textAlign='left';
+    const tw=width(g,text,sp),stepX=tw+size*2.4,stepY=size*5.2;
+    g.lineWidth=size*.12;g.strokeStyle='rgba(46,34,22,.16)';g.fillStyle='rgba(255,255,255,.48)';
+    for(let row=0,y=-reach;y<=reach;y+=stepY,row++)for(let x=-reach-(row%2)*stepX/2;x<=reach;x+=stepX){
+      let at=x;for(const ch of text){g.strokeText(ch,at,y);g.fillText(ch,at,y);at+=g.measureText(ch).width+sp;}
+    }
+    g.restore();
+  }
   function paint(g,W,H,k,opts={}){
     const L=layout(k),kx=W/L.w,ky=H/L.h,sb=b=>[b[0]*kx,b[1]*ky,b[2]*kx,b[3]*ky];
     g.clearRect(0,0,W,H);g.fillStyle='#c9bfb1';g.fillRect(0,0,W,H);
-    L.photos.forEach((p,i)=>{
-      const j=L.src(i),s=L.slots[j],[x,y,w,h]=sb(p),img=photoFor(k,j,s);
+    L.pstack.forEach(i=>{
+      const p=L.photos[i],j=L.src(i),s=L.slots[j],[x,y,w,h]=sb(p),img=photoFor(k,j,s);
       g.save();g.shadowColor='rgba(30,22,14,.22)';g.shadowBlur=7*kx;
       g.fillStyle=BLANKS[i%3];g.fillRect(x,y,w,h);g.restore();
       if(img){const q=geometry(img,s,viewOf(k,j,s),w,h);g.drawImage(img,q.sx,q.sy,q.sw,q.sh,x,y,w,h);}
@@ -322,6 +352,7 @@ function mount(root,env={}){
       }
     });
     L.stack.forEach(i=>drawCard(g,L,L.cards[i],sb(L.cards[i].box),kx));
+    if(opts.preview)watermark(g,W,H);
     if(opts.preview&&state.lock&&state.format==='phone'){
       g.save();g.font=`400 ${78*kx}px ${SANS}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
       g.shadowColor='rgba(40,28,16,.6)';g.shadowBlur=14*kx;g.fillText('9:41',W/2,128*ky);
@@ -330,7 +361,8 @@ function mount(root,env={}){
     if(opts.preview&&state.sel){
       const b=state.sel.type==='photo'?L.photos[state.sel.i]:L.cards[state.sel.i]&&L.cards[state.sel.i].box;
       if(b){const [x,y,w,h]=sb(b);g.save();g.lineWidth=2*kx;g.strokeStyle='#fff';g.strokeRect(x+3*kx,y+3*kx,w-6*kx,h-6*kx);
-        g.setLineDash([6*kx,4*kx]);g.strokeStyle='#5a4433';g.strokeRect(x+3*kx,y+3*kx,w-6*kx,h-6*kx);g.restore();}
+        g.setLineDash([6*kx,4*kx]);g.strokeStyle='#5a4433';g.strokeRect(x+3*kx,y+3*kx,w-6*kx,h-6*kx);g.restore();
+        if(state.sel.type==='photo')handles(g,[x,y,w,h],9*kx,W,H);}
     }
   }
 
@@ -347,12 +379,12 @@ function mount(root,env={}){
     <div class="vb-stage">
       <div class="vb-frame" id="vb-frame"><canvas id="vb-canvas" aria-label="Preview of your vision board. Tap a photo or a card to change it."></canvas></div>
       <button type="button" class="vb-main" id="vb-start" hidden>Add your photos</button>
-      <p class="vb-tap">Tap a photo or a card to change it.</p>
+      <p class="vb-tap">Tap a photo or a card to change it. The draft mark isn’t on the board you save.</p>
       <div class="vb-selected" id="vb-selected" hidden>
         <p id="vb-selected-label">This photo</p>
         <div class="vb-row"><button type="button" class="vb-small" id="vb-replace">Choose a different photo</button><button type="button" class="vb-small" id="vb-remove">Take it out</button><button type="button" class="vb-small" id="vb-done">Done</button></div>
         <label class="vb-zoom" for="vb-zoom">Zoom<input type="range" id="vb-zoom" min="1" max="3" step="0.01" value="1"></label>
-        <p class="vb-hint">Drag the photo on the board to move it.</p>
+        <p class="vb-hint">Drag the photo to move it inside its frame, or drag a corner to resize it.</p>
       </div>
     </div>
     <div class="vb-controls">
@@ -392,10 +424,10 @@ function mount(root,env={}){
         <p class="vb-field" id="vb-font-label">Font</p>
         <div class="vb-fonts" role="group" aria-labelledby="vb-font-label">${Object.entries(FACES).map(([id,F])=>`<button type="button" data-font="${id}" style="font-family:${F.family.replace(/"/g,"'")};${F.italic?'font-style:italic;':''}${id==='script'?'font-size:22px;':''}">${F.name}</button>`).join('')}</div>
       </section>
-<section><h3>Place your cards</h3>
-  <p class="vb-hint">Drag any card to put it wherever you like on your board.</p>
-  <canvas id="vb-place" role="img" aria-label="Your whole board. Drag a card to move it."></canvas>
-  <button type="button" class="vb-link" id="vb-unplace" hidden>Put the cards back</button>
+<section><h3>Arrange your board</h3>
+  <p class="vb-hint">Drag any card to put it wherever you like. Tap a photo, then drag a corner to make it bigger or smaller.</p>
+  <canvas id="vb-place" role="img" aria-label="Your whole board. Drag a card to move it, or tap a photo and drag its corner to resize it."></canvas>
+  <button type="button" class="vb-link" id="vb-unplace" hidden>Put everything back</button>
 </section>
       <section><h3>Save it</h3>
         <button type="button" class="vb-main" id="vb-save">Save my board</button>
@@ -487,7 +519,13 @@ function mount(root,env={}){
       c.save();c.lineWidth=(carried===i?2.5:1.2)*dpr;c.strokeStyle='#fff';c.strokeRect(x+inset,y+inset,w-2*inset,h-2*inset);
       c.setLineDash([5*dpr,4*dpr]);c.strokeStyle='#5a4433';c.strokeRect(x+inset,y+inset,w-2*inset,h-2*inset);c.restore();
     });
-    q('#vb-unplace').hidden=!Object.keys(state.pos[k]||{}).length;
+    const on=picked();
+    if(on!=null){
+      const box=L.photos[on].slice(0,4).map(n=>n*kx),[x,y,w,h]=box;
+      c.save();c.lineWidth=2*dpr;c.strokeStyle='#fff';c.strokeRect(x+dpr,y+dpr,w-2*dpr,h-2*dpr);c.restore();
+      handles(c,box,7*dpr,cw,ch);
+    }
+    q('#vb-unplace').hidden=!Object.keys(state.pos[k]||{}).length&&!Object.keys(state.size[L.orderKey]||{}).length;
   }
   const boardPoint=(el,e)=>{const r=el.getBoundingClientRect(),L=layout();return[(e.clientX-r.left)/r.width*L.w,(e.clientY-r.top)/r.height*L.h];};
   function cardAt(x,y){
@@ -501,32 +539,86 @@ function mount(root,env={}){
     moved[i]=[clampTo(cx,w/2,L.w-w/2)/L.w,clampTo(cy,top+h/2,L.h-h/2)/L.h,above+1];
     draw();
   }
-  /* mouse: drag on either view. Touch: only on the placing view, so the big preview still scrolls the page */
+  /* resizing: MIN is the smallest a photo space can get, in board units */
+  const MIN=60;
+  /* the photo picked on the arranging view; forgotten when the board or its photo count changes */
+  const picked=()=>{const p=state.pick,L=layout();return p&&p.at===L.orderKey&&L.photos[p.i]?p.i:null;};
+  const selected=el=>el===canvas?(state.sel&&state.sel.type==='photo'?state.sel.i:null):picked();
+  function photoAt(x,y){
+    const L=layout();
+    for(const i of [...L.pstack].reverse()){const [bx,by,w,h]=L.photos[i];if(x>=bx&&x<=bx+w&&y>=by&&y<=by+h)return i;}
+    return null;
+  }
+  /* which corner is under the pointer: the selected photo's grips come first; a mouse can also just grab
+     any corner it can see */
+  function cornerAt(el,x,y,pointer){
+    const L=layout(),unit=L.w/(el.getBoundingClientRect().width||L.w),reach=(pointer==='mouse'?12:22)*unit,R=roundness(el)*L.w;
+    const near=i=>{const [bx,by,w,h]=L.photos[i];return CORNERS.find(([a,b])=>{const [gx,gy]=gripAt(bx+a*w,by+b*h,9,L.w,L.h,R);return Math.hypot(x-gx,y-gy)<=reach;});};
+    const on=selected(el);
+    if(on!=null&&L.photos[on]){const c=near(on);if(c)return{i:on,c};}
+    if(pointer!=='mouse'||cardAt(x,y)!=null)return null;
+    const i=photoAt(x,y);if(i==null)return null;
+    const c=near(i);return c?{i,c}:null;
+  }
+  function sizePhoto(i,[x,y,w,h]){
+    const L=layout(),all_=state.size[L.orderKey]||(state.size[L.orderKey]={});
+    const above=Math.max(0,...Object.entries(all_).filter(([j])=>+j!==i).map(([,p])=>p[4]));
+    all_[i]=[x,y,w,h,above+1];
+    draw();
+  }
+  const cursorFor=c=>c[0]===c[1]?'nwse-resize':'nesw-resize';
+  /* mouse: drag on either view. Touch: the arranging view, or the grips of a photo already selected on the
+     big preview, so the page still scrolls everywhere else */
   function draggable(el,touch){
     let held=null;
     el.addEventListener('pointerdown',e=>{
-      if(e.button||(!touch&&e.pointerType!=='mouse'))return;
-      const [x,y]=boardPoint(el,e),i=cardAt(x,y);if(i==null)return;
-      const [bx,by,w,h]=layout().cards[i].box;
-      held={i,x,y,dx:x-bx-w/2,dy:y-by-h/2,going:false};
+      delete el.dataset.busy;
+      if(e.button)return;
+      const [x,y]=boardPoint(el,e),L=layout(),grip=cornerAt(el,x,y,e.pointerType);
+      if(grip){
+        const [bx,by,w,h]=L.photos[grip.i],[a,b]=grip.c;
+        held={grip,x,y,dx:bx+a*w-x,dy:by+b*h-y,left:bx,top:by,right:bx+w,bottom:by+h,going:false};el.dataset.busy='1';
+      }else{
+        if(!touch&&e.pointerType!=='mouse')return;
+        const i=cardAt(x,y);
+        if(i!=null){const [bx,by,w,h]=L.cards[i].box;held={i,x,y,dx:x-bx-w/2,dy:y-by-h/2,going:false};}
+        else{const p=el===canvas?null:photoAt(x,y);if(p!=null)held={tap:p,x,y,going:false};return;}
+      }
       try{el.setPointerCapture(e.pointerId);}catch(err){}
     });
     el.addEventListener('pointermove',e=>{
       const [x,y]=boardPoint(el,e);
-      if(!held){if(e.pointerType==='mouse')el.style.cursor=cardAt(x,y)!=null?'grab':'';return;}
+      if(!held){
+        if(e.pointerType==='mouse'){const grip=cornerAt(el,x,y,'mouse');el.style.cursor=grip?cursorFor(grip.c):cardAt(x,y)!=null?'grab':'';}
+        return;
+      }
       if(!held.going&&Math.hypot(x-held.x,y-held.y)<4)return;
-      held.going=true;carried=held.i;el.style.cursor='grabbing';if(el===canvas)moved=true;
-      moveCard(held.i,x-held.dx,y-held.dy);
+      held.going=true;if(held.tap!=null)return;
+      if(el===canvas)moved=true;
+      if(held.grip){
+        const L=layout(),[a,b]=held.grip.c;let {left,top,right,bottom}=held;
+        const px=x+held.dx,py=y+held.dy;
+        if(a)right=clampTo(px,left+MIN,L.w);else left=clampTo(px,0,right-MIN);
+        if(b)bottom=clampTo(py,top+MIN,L.h);else top=clampTo(py,0,bottom-MIN);
+        if(el!==canvas)state.pick={at:L.orderKey,i:held.grip.i};
+        el.style.cursor=cursorFor(held.grip.c);sizePhoto(held.grip.i,[left,top,right-left,bottom-top]);
+        return;
+      }
+      carried=held.i;el.style.cursor='grabbing';moveCard(held.i,x-held.dx,y-held.dy);
     });
     ['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>{
-      if(!held)return;const went=held.going;held=null;carried=null;el.style.cursor='';
-      if(went){draw();drawLooks();}
+      if(!held)return;const was=held;held=null;carried=null;el.style.cursor='';
+      /* a tap on a photo in the arranging view picks it, or lets it go */
+      if(was.tap!=null){if(n==='pointerup'&&!was.going){state.pick=picked()===was.tap?null:{at:layout().orderKey,i:was.tap};draw();}return;}
+      if(was.going){draw();drawLooks();}
     }));
-    if(touch){
-      const hold=e=>{if(e.touches.length===1&&e.cancelable&&(held||cardAt(...boardPoint(el,e.touches[0]))!=null))e.preventDefault();};
-      el.addEventListener('touchstart',hold,{passive:false});el.addEventListener('touchmove',hold,{passive:false});
-      el.addEventListener('contextmenu',e=>e.preventDefault());
-    }
+    const hold=e=>{
+      if(e.touches.length!==1||!e.cancelable)return;
+      const [x,y]=boardPoint(el,e.touches[0]);
+      if((held&&held.tap==null)||cornerAt(el,x,y,'touch')||(touch&&cardAt(x,y)!=null))e.preventDefault();
+    };
+    el.addEventListener('touchstart',hold,{passive:false});el.addEventListener('touchmove',hold,{passive:false});
+    if(touch)el.addEventListener('contextmenu',e=>e.preventDefault());
   }
   function drawLooks(){
     const wrapEl=q('#vb-looks'),f=state.format,list=LOOKS[f];
@@ -711,20 +803,21 @@ function mount(root,env={}){
     if(!hitCard)return;
     state.target=state.target==='all'?String(hitCard.i):'all';styling();draw();
   });
-  q('#vb-reset').addEventListener('click',()=>{Object.assign(state,{pool:[],over:{},views:{},text:{},tone:'designed',font:'designed',target:'all',per:{},useSamples:!!env.samples,repeat:!env.samples,lock:false,sel:null,count:{phone:null,laptop:null,print:null},order:{},pos:{}});say('Your photos stay on this device. Nothing is uploaded.');refresh();});
+  q('#vb-reset').addEventListener('click',()=>{Object.assign(state,{pool:[],over:{},views:{},text:{},tone:'designed',font:'designed',target:'all',per:{},useSamples:!!env.samples,repeat:!env.samples,lock:false,sel:null,count:{phone:null,laptop:null,print:null},order:{},pos:{},size:{},pick:null});say('Your photos stay on this device. Nothing is uploaded.');refresh();});
 
   const point=e=>{const r=canvas.getBoundingClientRect(),L=layout();return[(e.clientX-r.left)/r.width*L.w,(e.clientY-r.top)/r.height*L.h];};
   const inside=(b,x,y)=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
   function hit(x,y){
     const L=layout();
     for(const i of [...L.stack].reverse())if(inside(L.cards[i].box,x,y))return{type:'card',i};
-    for(let i=L.photos.length-1;i>=0;i--)if(inside(L.photos[i],x,y))return{type:'photo',i};
+    for(const i of [...L.pstack].reverse())if(inside(L.photos[i],x,y))return{type:'photo',i};
     return null;
   }
   let drag=null,moved=false;
   draggable(canvas,false);draggable(q('#vb-place'),true);
-  q('#vb-unplace').addEventListener('click',()=>{delete state.pos[key()];draw();drawLooks();});
+  q('#vb-unplace').addEventListener('click',()=>{delete state.pos[key()];delete state.size[layout().orderKey];state.pick=null;draw();drawLooks();});
   canvas.addEventListener('pointerdown',e=>{
+    if(canvas.dataset.busy){moved=false;return;}
     moved=false;const [x,y]=point(e),h=hit(x,y);
     if(!h||!state.sel||state.sel.type!=='photo'||h.type!=='photo'||h.i!==state.sel.i)return;
     const L=layout(),p=L.photos[h.i],img=imageAt(L,key(),h.i);if(!img)return;
@@ -824,7 +917,7 @@ function mount(root,env={}){
       const x=((cx-b.left)/b.width*opt.out[0]-r[0])/r[2]*L.w,y=((cy-b.top)/b.height*opt.out[1]-r[1])/r[3]*L.h;
       const has=p=>x>=p[0]&&x<=p[0]+p[2]&&y>=p[1]&&y<=p[1]+p[3];
       if(x<0||y<0||x>L.w||y>L.h||(!overCards&&L.cards.some(d=>has(d.box))))return null;
-      for(let i=L.photos.length-1;i>=0;i--)if(has(L.photos[i]))return i;
+      for(const i of [...L.pstack].reverse())if(has(L.photos[i]))return i;
       return null;
     }
     function mark(...spots){
