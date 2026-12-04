@@ -107,3 +107,4 @@
   .vb-stage{position:static;margin-bottom:22px}
   .vb-phone{width:min(300px,100%)}
 }
+.tool-article .figure-frame picture{display:contents}
