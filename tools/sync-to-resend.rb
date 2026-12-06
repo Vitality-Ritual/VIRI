@@ -34,8 +34,11 @@ def api(method, path, body = nil)
   end
 end
 
+# Obvious test sign-ups that must never go onto the list.
+IGNORE = %w[meow@meow.com].freeze
+
 dry = ARGV.delete('--dry-run')
-wanted = ARGV.flat_map { |a| a.split(/[\s,;]+/) }.map { |e| e.strip.downcase }.reject(&:empty?).uniq
+wanted = ARGV.flat_map { |a| a.split(/[\s,;]+/) }.map { |e| e.strip.downcase }.reject(&:empty?).uniq - IGNORE
 bad = wanted.reject { |e| e =~ /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/ }
 wanted -= bad
 abort 'no emails given' if wanted.empty? && bad.empty?
