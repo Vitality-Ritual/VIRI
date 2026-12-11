@@ -2968,3 +2968,12 @@ img[src$="loving-december-cover.jpg"]{object-position:center 17%}
 .print-preview{mix-blend-mode:normal!important}.print-more{background:transparent!important;padding:0 0 80px!important}
 .br-me span.br-face{padding:0;overflow:hidden;background:#bed3e6;box-shadow:0 0 0 3px #f4eee2,0 0 0 4px #345578}.br-face img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .br-me{justify-content:center;text-align:center}.br-me p{max-width:560px}
+/* touch screens: the blurbs are always visible, so keep them cream on a deeper blue wash (no hover state) */
+@media (hover:none){
+  .br-doors span,.br-doors a:hover span,.br-doors a:focus-visible span,.br-doors a:active span{background:linear-gradient(rgba(43,70,102,.74),rgba(43,70,102,.74))}
+  .br-doors em,.br-doors a:hover em{color:#f4eee2;opacity:1}
+  .br-doors b,.br-doors a:hover b{color:#f4eee2}
+  .br-doors a:hover::before,.br-doors a:hover::after{color:#f4eee2}
+  .br-doors a:hover span{outline-color:rgba(244,238,226,.6)}
+}
+@media (max-width:760px){.br-doors a{height:260px}.br-doors em{max-width:260px}}
