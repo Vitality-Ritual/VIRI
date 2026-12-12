@@ -1278,7 +1278,8 @@ const EDIT_QUESTIONS={
   '4':'What’s your current go-to breakfast?',
   '5':'What’s the first thing you cut when your day falls apart?',
   '6':'What word do you want to define your December?',
-  '7':'What do you want to be different in 2027?'
+  '7':'What do you want to be different in 2027?',
+  '8':'What have you been putting off?'
 };
 const EDIT_QUESTION_NOTES={
   '1':'Morning runs, less scrolling, an actual budget, anything goes.',
@@ -1287,7 +1288,8 @@ const EDIT_QUESTION_NOTES={
   '4':'Sweet or savory, tell me yours.',
   '5':'Your workout, your sleep, the to-do list. Tell me yours.',
   '6':'Consistency, discipline, calm, investment. Tell me yours.',
-  '7':'A job, a habit, a trip, a finish line. Tell me yours.'
+  '7':'A job, a habit, a trip, a finish line. Tell me yours.',
+  '8':'A book, an email, an appointment, a hobby. Tell me yours.'
 };
 let replySent=null;
 function replyPage(issue){
