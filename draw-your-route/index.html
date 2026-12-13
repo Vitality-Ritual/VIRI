@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw Your Route · VIRI</title>
+<meta name="description" content="Draw a running loop from memory and feel. How close can you get? <a href="/" style="color:inherit">A free game from VIRI</a>.">
+<meta name="theme-color" content="#345578">
+<link rel="canonical" href="https://vitalityritual.org/draw-your-route/">
+<meta property="og:title" content="Draw Your Route 🏃‍♀️">
+<meta property="og:description" content="Draw a running loop from memory. How close can you get?">
+<meta property="og:url" content="https://vitalityritual.org/draw-your-route/">
+<meta property="og:image" content="https://vitalityritual.org/draw-your-route/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script data-goatcounter="https://vitalityritual.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500&family=Mea+Culpa&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--blue:#345578;--deep:#2b4666;--pale:#bed3e6;--mist:#dfe7ee;--cream:#f4eee2;--paper:#fbf8f1;--ink:#2a3646}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font:300 16px/1.6 Jost,Arial,sans-serif}
+h1,h2{font-family:'Bodoni Moda',Georgia,serif;font-weight:400;line-height:1.1;color:var(--blue)}
+h2{font-size:28px}
+.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:400}
+button{font:500 12px Jost,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--blue);border-radius:99px;padding:14px 22px;background:var(--blue);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--pale);outline-offset:2px}
+header{background:var(--blue);color:var(--cream);text-align:center;padding:30px 20px 0;overflow:hidden}
+header h1{color:var(--cream);font-size:clamp(44px,11vw,92px);text-transform:uppercase;letter-spacing:2px}
+header h1 span{display:block;font-family:'Mea Culpa',cursive;text-transform:none;letter-spacing:0;font-size:1em;color:var(--pale);line-height:.9}
+header p{max-width:420px;margin:12px auto 0}
+.ticker{margin:24px -20px 0;background:var(--pale);color:var(--deep);white-space:nowrap;padding:9px 0;font-size:11px;letter-spacing:4px;text-transform:uppercase}
+.ticker div{display:inline-block;animation:tick 22s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+main{max-width:620px;margin:0 auto;padding:20px 14px 50px}
+.box{background:var(--paper);border:1px solid var(--mist);border-radius:18px;padding:16px;margin-bottom:18px;text-align:center}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1;min-width:120px}
+.daily{background:var(--blue);color:var(--cream);border-color:var(--blue)}
+.daily h2{color:var(--cream)}
+.daily button{background:var(--paper);color:var(--blue);border-color:var(--paper)}
+.cities{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.cities button{padding:9px 16px}
+canvas{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;background:var(--mist);margin-top:10px}
+.stage{position:relative;margin-top:10px;border-radius:12px;overflow:hidden}
+#map{width:100%;height:min(560px,78vh);min-height:380px;background:var(--mist)}
+.drawing .maplibregl-canvas{cursor:crosshair}
+.drawing .maplibregl-canvas-container{touch-action:none}
+.hud{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:2}
+.hud span{background:var(--paper);border-radius:99px;padding:6px 14px;font-weight:500;color:var(--blue);font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.tools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.tools button{width:44px;height:44px;padding:0;border-radius:12px;background:var(--paper);color:var(--blue);border:1px solid var(--pale);font-size:20px;letter-spacing:0;text-transform:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.tools button.words{font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#loupe{position:absolute;left:8px;top:8px;width:132px;height:132px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.3);z-index:3;pointer-events:none;background:var(--cream)}
+.stage.full{position:fixed;inset:0;margin:0;border-radius:0;z-index:50;background:var(--cream)}
+.stage.full #map{height:100%;min-height:0}
+body.fullmap{overflow:hidden}
+.flagm{width:20px;height:20px;border-radius:50%;background:var(--deep);border:3px solid #fff;pointer-events:none}
+.flagm::after{content:"START";position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:#fff;font:500 10px Jost,sans-serif;letter-spacing:2px;padding:2px 8px;border-radius:99px}
+.runm{width:24px;height:24px;border-radius:50%;background:var(--blue);border:4px solid #fff;box-shadow:0 0 0 8px rgba(52,85,120,.25);pointer-events:none}
+.maplibregl-ctrl-attrib{font-size:10px}
+.big{font:400 52px/1 'Bodoni Moda',serif;color:var(--blue);margin:8px 0}
+ol{list-style:none;margin-top:12px;text-align:left}
+li{display:flex;gap:12px;padding:8px 14px;border-radius:99px}
+li:nth-child(odd){background:var(--mist)}
+li b{width:24px;font:400 17px 'Bodoni Moda',serif;color:var(--blue)}
+li span{flex:1;font-weight:400}
+li.me{background:var(--blue);color:var(--paper)}li.me b{color:var(--paper)}
+input{padding:11px 16px;border:1px solid var(--pale);border-radius:99px;font:400 16px Jost,sans-serif;text-align:center;background:#fff;width:200px;margin-top:10px}
+.note{text-align:center;font-size:12px;color:#4f5b69}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.ticker div,.confetti{animation:none}.confetti{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">A free game from VIRI</p>
+  <h1>Draw your<span>route</span></h1>
+  <p>Draw a running loop from memory and feel. How close can you get?</p>
+  <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+</header>
+<main>
+  <div id="home">
+    <section class="box daily">
+      <p class="eyebrow" id="dnum"></p>
+      <h2>Today’s Challenge</h2>
+      <p id="dtext"></p>
+      <p id="dstat"></p>
+      <div class="row"><button id="dplay"></button></div>
+    </section>
+    <section class="box">
+      <p class="eyebrow">Or play anytime</p>
+      <h2>Pick your city</h2>
+      <div class="cities" id="cities"></div>
+      <p>Three rounds: easy (1 mile), medium (5K) and hard (10K). Up to 300 points.</p>
+      <div class="row"><button id="play">Play</button></div>
+    </section>
+  </div>
+  <section class="box" id="game" hidden>
+    <p class="eyebrow" id="rnd"></p>
+    <h2 id="goal"></h2>
+    <div class="stage">
+      <div id="map" role="application" aria-label="Map. Draw a loop that starts and ends at the start marker."></div>
+      <canvas id="loupe" width="264" height="264" hidden aria-hidden="true"></canvas>
+      <div class="tools" id="tools">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="back1" class="words" aria-label="Undo the last part of your line">Undo</button>
+        <button id="mv" class="words" aria-label="Move the map" aria-pressed="false">Move</button>
+        <button id="big" class="words" aria-label="Full screen map">Full</button>
+      </div>
+<div class="hud" id="hud" hidden><span id="hmi">0.00 mi</span><span id="hst"></span></div>
+    </div>
+    <p id="say" role="status"></p>
+    <p id="hint" style="font-size:13px;color:#4f5b69"></p>
+    <div id="result"></div>
+    <div class="row" id="ctrl"><button class="ghost" id="move">Move map</button><button class="ghost" id="undo">Undo</button><button class="ghost" id="clear">Erase</button><button id="done" disabled>Run it</button></div>
+    <div class="row" id="runctrl" hidden><button class="ghost" id="fast">2x speed</button><button class="ghost" id="skip">Skip to score</button></div>
+    <div class="row"><button class="ghost" id="quit">Back to start</button></div>
+  </section>
+  <section class="box">
+    <p class="eyebrow" id="next"></p>
+    <h2>Daily Challenge</h2>
+    <p id="bsub">Today’s top scores, out of 300</p>
+    <ol id="board"></ol>
+  </section>
+  <section class="box">
+    <p class="eyebrow">All time</p>
+    <h2>Normal Play</h2>
+    <p id="bsub2">Best three-round games, out of 300</p>
+    <ol id="board2"></ol>
+  </section>
+  <form class="box" id="post" hidden><p class="eyebrow">Get on the scoreboard</p><input id="nk" maxlength="12" required placeholder="Your nickname" aria-label="Nickname for the scoreboards" autocomplete="off"><div class="row"><button id="pbtn">Post my score</button></div><p id="pmsg" role="status">Your nickname and score will be public.</p></form>
+<section class="box">
+    <p class="eyebrow">Don’t see the city you want?</p>
+    <h2>Suggest one here</h2>
+    <form id="suggest">
+      <input id="sc" maxlength="60" required placeholder="City name" aria-label="City you would like to see" autocomplete="off">
+      <div class="row"><button id="sbtn">Send it</button></div>
+    </form>
+    <p id="smsg" role="status"></p>
+  </section>
+  <p class="note"><a href="/#/tools">All free tools</a> · <a href="/#/privacy">Privacy</a><br>Maps © OpenStreetMap contributors via OpenFreeMap.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const BLUE='#345578',DEEP='#2b4666',PALE='#bed3e6',MIST='#dfe7ee',PAPER='#fbf8f1';
+const store={get(k){try{return localStorage[k]}catch(e){}},set(k,v){try{localStorage[k]=v}catch(e){}}};
+const load=k=>{try{return JSON.parse(store.get(k)||'null')}catch(e){return null}};
+// start points and landmarks, [longitude, latitude]
+const CITIES={
+ dc:{name:'Washington, D.C.',spots:{'Washington Monument':[-77.0353,38.8895],'Dupont Circle':[-77.0434,38.9096],'the Capitol':[-77.0134,38.8899],'the White House':[-77.0365,38.8996],'Georgetown':[-77.0628,38.9052],'the Lincoln Memorial':[-77.0502,38.8893],'Union Station':[-77.0064,38.8973]}},
+ nyc:{name:'New York',spots:{'Washington Square':[-73.9973,40.7308],'Union Square':[-73.9904,40.7359],'Columbus Circle':[-73.9819,40.7681],'City Hall':[-74.006,40.7128],'Times Square':[-73.9855,40.758],'the Met':[-73.9632,40.7794],'Bryant Park':[-73.9832,40.7536]}},
+ chi:{name:'Chicago',spots:{'Millennium Park':[-87.6226,41.8826],'Navy Pier':[-87.6051,41.8917],'Lincoln Park Zoo':[-87.6338,41.9211],'Grant Park':[-87.6189,41.8756],'Willis Tower':[-87.6359,41.8789],'Water Tower':[-87.6244,41.8972],'Wrigley Field':[-87.6553,41.9484]}},
+ bos:{name:'Boston',spots:{'Boston Common':[-71.0638,42.355],'Copley Square':[-71.0772,42.3499],'Faneuil Hall':[-71.0552,42.36],'Fenway Park':[-71.0972,42.3467],'Harvard Square':[-71.119,42.3734],'the State House':[-71.0636,42.3588],'South Station':[-71.0552,42.3523]}},
+ lon:{name:'London',spots:{'Buckingham Palace':[-.1419,51.5014],'Trafalgar Square':[-.1281,51.508],'Tower Bridge':[-.0754,51.5055],'Hyde Park Corner':[-.1527,51.5027],'Big Ben':[-.1246,51.5007],'St Paul’s':[-.0984,51.5138],'King’s Cross':[-.124,51.5308]}}
+};
+const now=new Date(),key=now.toLocaleDateString('en-CA'),dayN=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const LEVELS=['Easy','Medium','Hard'];
+const ROUNDS=[['1 mile',1,.8],['5K',3.11,2],['10K',6.21,3.8]];
+// the daily challenge: the same three routes for everyone
+const DCITY=Object.keys(CITIES)[dayN%5];
+const DAILY=[[1,1.5,2],[3,3.5,4],[5,6,7]].map((set,i)=>{const n=Object.keys(CITIES[DCITY].spots),d=set[(dayN+i)%3];return[d+(d===1?' mile':' miles'),d,Math.max(1,d*.65),n[(dayN+i*2)%n.length]]});
+let city=store.get('dyr2_city')||'dc';if(!CITIES[city])city='dc';
+let mode,ri,scores=[],total=0,R,C,strokes=[],drawing=false,locked=false,moving=false,anim=0,snapId=0,snapped=null,last=null,map,ready,flagM,runM,fast=false,skip=false;
+$('#tick').textContent='Draw it ✦ Run it ✦ Five cities ✦ One daily shot ✦ Beat your friends ✦ '.repeat(8);
+
+const hav=(a,b)=>{const r=Math.PI/180,p=(b[1]-a[1])*r,l=(b[0]-a[0])*r,h=Math.sin(p/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(l/2)**2;return 7917.5*Math.asin(Math.sqrt(h))};
+const miles=p=>p.reduce((d,q,i)=>i?d+hav(p[i-1],q):0,0);
+const line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c.length>1?c:[]}});
+
+/* our own French blue map style over OpenStreetMap vector tiles */
+function style(){
+  const wid=(a,b)=>['interpolate',['exponential',1.6],['zoom'],10,a,17,b];
+  const road=(id,classes,color,a,b,min)=>({id,type:'line',source:'o','source-layer':'transportation',minzoom:min||0,filter:['match',['get','class'],classes,true,false],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':wid(a,b)}});
+  const label=(id,layer,extra,size,color,min,filter)=>({id,type:'symbol',source:'o','source-layer':layer,minzoom:min,...(filter?{filter}:{}),layout:{'text-field':['coalesce',['get','name_en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':size,...extra},paint:{'text-color':color,'text-halo-color':'#fbf8f1','text-halo-width':1.6}});
+  return{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
+    {id:'bg',type:'background',paint:{'background-color':'#f4eee2'}},
+    {id:'res',type:'fill',source:'o','source-layer':'landuse',filter:['match',['get','class'],['residential','neighbourhood'],true,false],paint:{'fill-color':'#efe8da'}},
+    {id:'inst',type:'fill',source:'o','source-layer':'landuse',filter:['match',['get','class'],['university','college','school','hospital','stadium'],true,false],paint:{'fill-color':'#e6e3da'}},
+    {id:'green',type:'fill',source:'o','source-layer':'landcover',filter:['match',['get','class'],['grass','wood'],true,false],paint:{'fill-color':'#cfd9c8'}},
+    {id:'park',type:'fill',source:'o','source-layer':'park',paint:{'fill-color':'#cfd9c8','fill-opacity':.8}},
+    {id:'water',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#a9c4df'}},
+    {id:'stream',type:'line',source:'o','source-layer':'waterway',paint:{'line-color':'#a9c4df','line-width':wid(.6,6)}},
+    road('path',['path','track'],'#b7a98e',.3,2,14),
+    road('minor-case',['minor','service'],'#d9d2c3',.6,13,12),
+    road('main-case',['primary','secondary','tertiary'],'#b9c6d6',1.6,22),
+    road('minor',['minor','service'],'#ffffff',.4,10,12),
+    road('main',['primary','secondary','tertiary'],'#ffffff',.8,17),
+    road('hwy-case',['motorway','trunk'],'#8fa5c0',2.4,24),
+    road('hwy',['motorway','trunk'],'#dfe7ee',1.4,18),
+    road('rail',['rail','transit'],'#b9b4ab',.4,2.4),
+    {id:'bld',type:'fill-extrusion',source:'o','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,'#e3dccd',30,'#cdd8e6',150,'#8fa9c7'],'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.55}},
+    label('roadname','transportation_name',{'symbol-placement':'line'},11,'#4f6a8a',13),
+    label('watername','water_name',{},12,'#2b4666',10),
+    label('poi','poi',{'text-max-width':8},11,'#5a6675',14.5,['all',['<=',['get','rank'],12],['!',['match',['get','class'],['bus','railway','parking'],true,false]]]),
+    label('hood','place',{'text-transform':'uppercase','text-letter-spacing':.14},11,'#345578',10,['match',['get','class'],['suburb','neighbourhood','quarter'],true,false]),
+    label('town','place',{},14,'#2a3646',8,['match',['get','class'],['city','town'],true,false])
+  ]};
+}
+function makeMap(){
+  if(map)return ready;
+  map=new maplibregl.Map({container:'map',style:style(),center:CITIES[city].spots[Object.keys(CITIES[city].spots)[0]],zoom:13,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,keyboard:false,maxPitch:75,preserveDrawingBuffer:true});
+  map.addControl(new maplibregl.ScaleControl({unit:'imperial'}),'bottom-left');
+  map.on('error',e=>{if(!map.loaded())$('#say').textContent='The map could not load. Check your internet connection.'});
+  ready=new Promise(ok=>map.on('load',()=>{
+    const add=(id,color,width,extra)=>{map.addSource(id,{type:'geojson',data:line([])});map.addLayer({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':width,...extra}},'roadname')};
+    add('drawn','#345578',5,{});
+    add('glow','#ffffff',11,{});add('route','#345578',7,{});add('done','#10253f',7,{});
+    bind();ok();
+  }));
+  return ready;
+}
+const show=(id,c)=>map.getSource(id)&&map.getSource(id).setData(line(c));
+const drawn=()=>strokes.flat();
+const px=p=>map.project(p);
+function closed(){const p=drawn();if(p.length<9)return false;const f=px(C),e=px(p.at(-1));return Math.hypot(e.x-f.x,e.y-f.y)<28&&miles(p)>R[1]*.25}
+function update(msg){
+  $('#done').disabled=!snapped;
+  if(msg!==undefined)$('#say').textContent=msg;
+}
+function bind(){
+  const el=map.getCanvasContainer(),at=e=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const fingers=new Map();
+  const add=([x,y])=>{const all=drawn(),q=px(all.at(-1));if(Math.hypot(x-q.x,y-q.y)<4)return;const ll=map.unproject([x,y]);strokes.at(-1).push([ll.lng,ll.lat]);show('drawn',drawn())};
+  const endStroke=()=>{drawing=false;$('#loupe').hidden=true};
+  // the magnifier is only needed when a finger hides the line
+  const peek=e=>{if(e.pointerType!=='mouse')loupe(at(e))};
+  el.addEventListener('pointerdown',e=>{
+    if(locked||moving||!R)return;
+    e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}fingers.set(e.pointerId,at(e));
+    if(fingers.size>1){if(drawing&&strokes.at(-1).length<8)strokes.pop();endStroke();show('drawn',drawn());return}
+    const [x,y]=at(e),all=drawn(),from=px(all.length?all.at(-1):C);
+    if(Math.hypot(x-from.x,y-from.y)>36){update(all.length?'Pick up where your line ends. Tap Move map to find it.':'Start on the start marker.');return}
+    drawing=true;snapId++;snapped=null;show('route',[]);show('glow',[]);show('drawn',drawn());update('');
+    strokes.push(all.length?[[...all.at(-1)]]:[[...C]]);peek(e);
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,at(e));
+    if(drawing){add(at(e));peek(e)}
+  });
+  const lift=e=>{
+    if(!fingers.delete(e.pointerId))return;
+    if(!drawing)return;endStroke();
+    closed()?snap():update('Keep going from where you stopped, back to the start.');
+  };
+  el.addEventListener('pointerup',lift);el.addEventListener('pointercancel',lift);
+  el.addEventListener('wheel',e=>{if(!moving&&!locked)e.preventDefault()},{passive:false});
+  map.getCanvas().parentElement.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function loupe([x,y]){
+  const l=$('#loupe'),g=l.getContext('2d'),src=map.getCanvas(),r=src.width/src.clientWidth,size=54;
+  l.hidden=false;
+  // step out of the finger's way
+  const left=x<190&&y<190;l.style.left=left?'auto':'8px';l.style.right=left?'60px':'auto';
+  requestAnimationFrame(()=>{
+    g.save();g.clearRect(0,0,264,264);g.beginPath();g.arc(132,132,132,0,7);g.clip();
+    g.drawImage(src,(x-size/2)*r,(y-size/2)*r,size*r,size*r,0,0,264,264);
+    g.strokeStyle='#10253f';g.lineWidth=3;g.beginPath();g.arc(132,132,13,0,7);g.moveTo(132,102);g.lineTo(132,122);g.moveTo(132,142);g.lineTo(132,162);g.moveTo(102,132);g.lineTo(122,132);g.moveTo(142,132);g.lineTo(162,132);g.stroke();
+    g.restore();
+  });
+}
+function fullMap(on){
+  $('.stage').classList.toggle('full',on);document.body.classList.toggle('fullmap',on);
+  $('#big').textContent=on?'Close':'Full';map&&map.resize();
+}
+$('#zin').onclick=()=>map&&map.easeTo({zoom:map.getZoom()+.8,duration:250});
+$('#zout').onclick=()=>map&&map.easeTo({zoom:map.getZoom()-.8,duration:250});
+$('#mv').onclick=()=>$('#move').click();
+$('#big').onclick=()=>fullMap(!$('.stage').classList.contains('full'));
+$('#back1').onclick=()=>$('#undo').click();
+$('#undo').onclick=()=>{
+  if(locked||!map||!strokes.length)return;strokes.pop();snapped=null;snapId++;['glow','route'].forEach(i=>show(i,[]));show('drawn',drawn());
+  closed()?snap():update(strokes.length?'Undone. Carry on from the end of your line.':'Start at the marker.');
+};
+/* put the freehand line onto real walkable streets */
+function waypoints(p){
+  const gap=Math.max(.05,R[1]/45),w=[p[0]];let d=0;
+  for(let i=1;i<p.length;i++){d+=hav(p[i-1],p[i]);if(d>=gap){w.push(p[i]);d=0}}
+  w.push([...C]);return w;
+}
+function despur(c){
+  const out=[];
+  for(const q of c){
+    if(out.length>1&&hav(out[out.length-2],q)<.004){out.pop();continue}
+    if(!out.length||hav(out.at(-1),q)>.0005)out.push(q);
+  }
+  return out;
+}
+async function snap(){
+  const id=++snapId,p=drawn();update('Finding the streets…');
+  const pts=waypoints(p).map(q=>q[0].toFixed(5)+','+q[1].toFixed(5)).join(';');
+  const stop=new AbortController(),t=setTimeout(()=>stop.abort(),9000);
+  let c=null;
+  try{const r=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pts}?overview=full&geometries=geojson&continue_straight=false`,{signal:stop.signal}),j=await r.json();if(j.code==='Ok')c=despur(j.routes[0].geometry.coordinates)}catch(e){}
+  clearTimeout(t);if(id!==snapId)return;
+  snapped=c&&c.length>1?c:[...p,[...C]];
+  show('glow',snapped);show('route',snapped);show('drawn',[]);
+  update(c?'Your loop is on real streets. Run it, or erase and try again.':'Street matching is unavailable, so you’ll run your line as drawn.');
+}
+function setMove(on){
+  moving=on;$('#move').textContent=on?'Back to drawing':'Move map';$('#mv').textContent=on?'Draw':'Move';$('#mv').setAttribute('aria-pressed',on);$('#map').classList.toggle('drawing',!on);
+  ['dragPan','scrollZoom','touchZoomRotate','doubleClickZoom','boxZoom'].forEach(k=>map[k][on?'enable':'disable']());
+  map.touchZoomRotate.disableRotation();
+}
+function view(){
+  const w=$('#map').clientWidth,m=R[2]*1609.34/w;
+  return{center:C,zoom:Math.log2(78271.5*Math.cos(C[1]*Math.PI/180)/m),pitch:0,bearing:0};
+}
+async function round(){
+  const names=Object.keys(CITIES[city].spots),isD=mode==='daily',cid=isD?DCITY:city;
+  const from=isD?DAILY[ri][3]:names[(dayN+ri*2)%names.length];
+  R=isD?DAILY[ri]:ROUNDS[ri];C=CITIES[cid].spots[from];
+  $('#rnd').textContent=`${isD?'Today’s Challenge · ':''}${CITIES[cid].name} · ${LEVELS[ri]}, round ${ri+1} of 3 · ${total} points`;
+  $('#goal').textContent=`Draw ${R[0]} from ${from}`;
+  $('#result').textContent='';$('#ctrl').hidden=false;$('#tools').hidden=false;$('#hint').hidden=false;
+  $('#hint').textContent=(matchMedia('(pointer:fine)').matches?'Click and drag to draw.':'One finger draws.')+' The map only moves when you tap Move map. Lift any time and carry on from the end of your line.';
+  strokes=[];snapped=null;locked=false;drawing=false;snapId++;update('Loading the map…');
+  const mine=anim;
+  const gl=document.createElement('canvas');
+  if(!gl.getContext('webgl2')&&!gl.getContext('webgl')){update('This browser has 3D graphics switched off, so the map can’t show. Quit and reopen it, or try another browser.');return}
+  if(!window.maplibregl){update('The map could not load. Check your internet connection.');return}
+  await makeMap();if(mine!==anim)return;
+  map.resize();['drawn','glow','route','done'].forEach(i=>show(i,[]));
+  map.jumpTo(view());setMove(false);
+  flagM?.remove();runM?.remove();
+  const f=document.createElement('div');f.className='flagm';flagM=new maplibregl.Marker({element:f}).setLngLat(C).addTo(map);
+  update('Start at the marker, draw your loop and finish back at it.');
+}
+$('#clear').onclick=()=>{if(!locked&&map){strokes=[];snapped=null;snapId++;['drawn','glow','route'].forEach(i=>show(i,[]));setMove(false);update('Erased. Start at the marker.')}};
+$('#move').onclick=()=>{if(!locked&&map){setMove(!moving);update(moving?'Pinch, scroll or drag to look around.':'Back to drawing.')}};
+$('#fast').onclick=e=>{fast=!fast;e.target.textContent=fast?'Normal speed':'2x speed'};
+$('#skip').onclick=()=>skip=true;
+
+function along(p,cum,d){
+  let i=1;while(i<cum.length-1&&cum[i]<d)i++;
+  const u=Math.max(0,Math.min((d-cum[i-1])/(cum[i]-cum[i-1]||1),1));
+  return{i,pos:[p[i-1][0]+(p[i][0]-p[i-1][0])*u,p[i-1][1]+(p[i][1]-p[i-1][1])*u]};
+}
+const heading=(a,b)=>Math.atan2((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1])*180/Math.PI;
+function run(p,dist,after){
+  const mine=++anim,cum=[0];for(let i=1;i<p.length;i++)cum[i]=cum[i-1]+hav(p[i-1],p[i]);
+  const secs=Math.max(12,Math.min(dist*4.5,55)),spots=Object.entries(CITIES[mode==='daily'?DCITY:city].spots);
+  let done=0,bear=heading(p[0],along(p,cum,.06).pos),then=0,street='',seen='',frame=0;
+  locked=true;skip=false;fast=false;fullMap(false);$('#tools').hidden=true;$('#hint').hidden=true;$('#loupe').hidden=true;$('#fast').textContent='2x speed';$('#ctrl').hidden=true;$('#runctrl').hidden=false;$('#hud').hidden=false;$('#hst').textContent='Ready, set…';
+  setMove(false);flagM&&flagM.getElement().style.setProperty('display','none');show('drawn',[]);
+  const r=document.createElement('div');r.className='runm';runM?.remove();runM=new maplibregl.Marker({element:r}).setLngLat(p[0]).addTo(map);
+  map.easeTo({center:p[0],zoom:16.7,pitch:60,bearing:bear,duration:1600});
+  const step=t=>{
+    if(mine!==anim)return;
+    const dt=then?Math.min((t-then)/1000,.05):0;then=t;done=skip?dist:Math.min(dist,done+dist/secs*dt*(fast?2:1));
+    const a=along(p,cum,done),ahead=along(p,cum,done+.05).pos;
+    if(hav(a.pos,ahead)>.004){const want=heading(a.pos,ahead);bear+=((want-bear+540)%360-180)*Math.min(dt*2.6,1)}
+    runM.setLngLat(a.pos);show('done',[...p.slice(0,a.i),a.pos]);
+    if(!skip)map.jumpTo({center:a.pos,bearing:bear,pitch:60,zoom:16.7});
+    $('#hmi').textContent=done.toFixed(2)+' mi';
+    const near=spots.find(([n,c])=>hav(c,a.pos)<.14);if(near)seen=near[0];
+    if(frame++%20===0){const at=px(a.pos),hit=map.queryRenderedFeatures([[at.x-14,at.y-14],[at.x+14,at.y+14]],{layers:['roadname','main','minor','path'].filter(l=>map.getLayer(l))}).find(f=>f.properties.name);if(hit)street=hit.properties.name}
+    $('#hst').textContent=near?'Passing '+seen:street||'Running…';
+    if(done<dist)requestAnimationFrame(step);else finish();
+  };
+  const finish=()=>{
+    const b=p.reduce((b,q)=>b.extend(q),new maplibregl.LngLatBounds(p[0],p[0]));
+    $('#runctrl').hidden=true;map.fitBounds(b,{padding:50,pitch:0,bearing:0,duration:1400});$('#hst').textContent='Finished!';after();
+  };
+  setTimeout(()=>{if(mine===anim)requestAnimationFrame(step)},1800);
+}
+$('#done').onclick=()=>{
+  if(locked||!snapped)return;const p=snapped,dist=miles(p);
+  // bank the score as the run starts, so leaving mid-run cannot lose it
+  scores[ri]=points(dist,R[1]);total=scores.reduce((a,b)=>a+b,0);
+  if(mode==='daily'){const d=today();d.scores=scores.slice();if(ri===2){const y=new Date(now);y.setDate(y.getDate()-1);
+    const was=load('dyr3_streak');d.streak=was&&was.key===y.toLocaleDateString('en-CA')?was.n+1:1;store.set('dyr3_streak',JSON.stringify({key,n:d.streak}))}
+    store.set('dyr3_daily',JSON.stringify(d))}
+  if(ri===2){if(mode!=='daily'){const b=load('dyr3_play');if(!b||total>b.total)store.set('dyr3_play',JSON.stringify({total}))}board()}
+  $('#say').textContent='';run(p,dist,()=>reveal(dist,p));
+};
+const today=()=>{const d=load('dyr3_daily');return d&&d.key===key?d:{key,scores:[]}};
+// within 3% is a perfect score, then one point for each extra percent
+const points=(dist,target)=>Math.round(Math.max(0,Math.min(100,103-Math.abs(dist-target)/target*100)));
+function reveal(dist,p){
+  const off=Math.abs(dist-R[1]),score=points(dist,R[1]);
+  last={dist,off,score,p};
+  $('#say').textContent=`You drew ${dist.toFixed(2)} mi. The target was ${R[1]} mi, so you were ${off.toFixed(2)} mi ${dist>R[1]?'over':'under'}.`;
+  const word=score>=97?'Uncanny.':score>=88?'So close.':score>=65?'Not bad.':score>0?'Did you take a detour?':'That was a different race.';
+  $('#result').innerHTML=`<p class="big">${score}<small style="font-size:18px"> / 100</small></p><p>${word}</p><div class="row"></div>`;
+  if(score>=88)confetti();
+  const again=document.createElement('button');again.className='ghost';again.textContent='Replay the run';again.onclick=()=>{again.disabled=true;run(p,dist,()=>again.disabled=false)};
+  const row=$('#result .row');row.appendChild(again);const btn=(t,f,g)=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='ghost';b.onclick=()=>f(b);row.appendChild(b)};
+  if(ri<2){btn('Share',share,1);btn('Next: '+LEVELS[ri+1],()=>{ri++;round()})}
+  else{
+    confetti();
+    $('#result .big').innerHTML=`${total}<small style="font-size:18px"> / 300</small>`;
+    $('#result p:nth-of-type(2)').textContent=scores.map((v,i)=>`${LEVELS[i]} ${v}`).join(' · ');
+    if(mode!=='daily')btn('Play again',()=>begin('five'),1);
+    btn('Share my score',share);btn('Save share card',card,1);board();
+  }
+}
+// a short text to send a friend, with squares like a daily word game
+const squares=v=>'🟦'.repeat(Math.round(v/20))+'⬜'.repeat(5-Math.round(v/20));
+function shareText(){
+  const when=now.toLocaleDateString('en-US',{month:'short',day:'numeric'}),cid=mode==='daily'?DCITY:city;
+  const head=`Draw Your Route 🏃‍♀️ ${mode==='daily'?'Daily · '+when+' · ':''}${CITIES[cid].name}`;
+  const rows=scores.map((v,i)=>`${squares(v)} ${LEVELS[i]} ${v}`);
+  // part way through, include how close the round just run was
+  const detail=scores.length<3?[`Target ${R[1]} mi, I ran ${last.dist.toFixed(2)} mi`]:[`Total ${total}/300`];
+  return[head,...rows,...detail,'Can you beat me? '+location.origin+location.pathname].join('\n');
+}
+async function share(b){
+  const text=shareText();
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied! Paste it in a text'}
+  catch(e){const t=document.createElement('textarea');t.value=text;t.readOnly=true;t.rows=7;t.style.cssText='width:100%;margin-top:10px;font:14px Jost,sans-serif';$('#result').appendChild(t);t.select()}
+}
+function card(){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+  const T=(t,y,f,col)=>{g.fillStyle=col;g.font=f;g.textAlign='center';g.fillText(t,540,y,960)};
+  g.fillStyle=BLUE;g.fillRect(0,0,1080,1350);T('DRAW YOUR',150,"90px 'Bodoni Moda'",PAPER);T('route',260,"130px 'Mea Culpa'",PALE);
+  const squash=Math.cos(last.p[0][1]*Math.PI/180),xs=last.p.map(q=>q[0]*squash),ys=last.p.map(q=>-q[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx,h=Math.max(...ys)-my,s=Math.min(700/w,600/h);
+  g.strokeStyle=PAPER;g.lineWidth=12;g.lineCap=g.lineJoin='round';g.beginPath();xs.forEach((v,i)=>g[i?'lineTo':'moveTo'](540+(v-mx-w/2)*s,650+(ys[i]-my-h/2)*s));g.stroke();
+  T(total+' / 300',1110,"600 130px 'Bodoni Moda'",PAPER);T(scores.map((v,i)=>`${LEVELS[i]} ${v}`).join('  ·  '),1190,"40px Jost",PALE);T('vitalityritual.org',1280,"italic 36px 'Bodoni Moda'",PAPER);
+  const a=document.createElement('a');a.download='viri-my-route.png';a.href=c.toDataURL();a.click();
+}
+// shared scoreboards: anyone can read them and add a score, nothing else
+const API='https://eohnjymuirxhkjqghumo.supabase.co/rest/v1/route_scores',AKEY='sb_publishable_03rO0S5GYdP843tBt1mRwQ_C3Vd2PHV';
+let shared=null; // stays null if the shared board cannot be reached
+async function fetchBoards(){
+  try{
+    const get=async q=>{const r=await fetch(`${API}?select=name,score&${q}&order=score.desc,created_at.asc&limit=10`,{headers:{apikey:AKEY}});if(!r.ok)throw 0;return r.json()};
+    const[d,p]=await Promise.all([get('board=eq.daily&day=eq.'+key),get('board=eq.play')]);
+    shared={daily:d,play:p};
+  }catch(e){shared=null}
+  board();
+}
+// your own finished scores that have not been posted yet
+function pending(){
+  const d=today(),p=load('dyr3_play'),sent=load('dyr3_sent')||{},out=[];
+  if(d.scores.length===3&&sent.day!==key)out.push({board:'daily',day:key,score:d.scores.reduce((a,b)=>a+b,0)});
+  if(p&&!(sent.play>=p.total))out.push({board:'play',score:p.total});
+  return out;
+}
+function board(){
+  const d=today(),p=load('dyr3_play'),nick=store.get('dyr2_nick')||'';
+  const fill=(sel,rows,empty)=>{
+    const L=$(sel);L.textContent='';
+    if(!rows.length){const li=document.createElement('li'),e=document.createElement('span');e.textContent=empty;li.appendChild(e);L.appendChild(li);return}
+    let marked=false;
+    rows.forEach((r,i)=>{const li=document.createElement('li');if(r.me||(!marked&&nick&&r.name===nick)){li.className='me';marked=true}
+      [['b',i+1],['span',r.name],['em',r.score]].forEach(([t,v])=>{const e=document.createElement(t);e.textContent=v;li.appendChild(e)});L.appendChild(li)});
+  };
+  const own=v=>v===null?[]:[{name:nick||'You',score:v,me:1}],daily=d.scores.length===3?d.scores.reduce((a,b)=>a+b,0):null;
+  fill('#board',shared?shared.daily:own(daily),shared?'No scores yet today. Be the first.':'Finish today’s challenge to see your score.');
+  fill('#board2',shared?shared.play:own(p?p.total:null),shared?'No scores yet. Be the first.':'Play three rounds to see your best.');
+  $('#bsub').textContent=shared?'Today’s top scores, out of 300':'Your score today, out of 300';
+  $('#bsub2').textContent=shared?'Best three-round games, out of 300':'Your best three-round game, out of 300';
+  $('#post').hidden=!shared||!pending().length;
+  if(document.activeElement!==$('#nk'))$('#nk').value=nick;
+}
+$('#post').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('#nk').value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,12),msg=$('#pmsg'),btnP=$('#pbtn');
+  if(!name){msg.textContent='Please use letters or numbers.';return}
+  store.set('dyr2_nick',name);btnP.disabled=true;msg.textContent='Posting…';
+  try{
+    for(const row of pending()){
+      const r=await fetch(API,{method:'POST',headers:{apikey:AKEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({...row,name})});
+      if(!r.ok)throw 0;
+      const sent=load('dyr3_sent')||{};if(row.board==='daily')sent.day=row.day;else sent.play=row.score;store.set('dyr3_sent',JSON.stringify(sent));
+    }
+    msg.textContent='Your nickname and score will be public.';await fetchBoards();
+  }catch(x){msg.textContent='That didn’t post. Please try again in a bit.'}
+  btnP.disabled=false;
+};
+function begin(m){
+  mode=m;anim++;locked=false;
+  scores=m==='daily'?today().scores.slice():[];ri=Math.min(scores.length,2);total=scores.reduce((a,b)=>a+b,0);
+  $('#home').hidden=true;$('#game').hidden=false;round();$('#game').scrollIntoView({behavior:'smooth'});
+}
+function home(){
+  anim++;fullMap(false);$('#game').hidden=true;$('#home').hidden=false;
+  const d=today(),n=d.scores.length,played=n>=3;
+  $('#dnum').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  $('#dtext').textContent=`${CITIES[DCITY].name}: three routes, easy to hard. Everyone gets the same ones.`;
+  $('#dstat').textContent=played?`Your score: ${d.scores.reduce((a,b)=>a+b,0)}/300 · ${d.streak} day streak. Come back tomorrow.`:n?`${n} of 3 rounds done. Finish to post your score.`:'One try per day.';
+  $('#dplay').textContent=played?'Done for today':n?'Keep going':'Take today’s shot';$('#dplay').disabled=played;
+  const L=$('#cities');L.textContent='';
+  Object.entries(CITIES).forEach(([id,c])=>{const b=document.createElement('button');b.textContent=c.name;if(id!==city)b.className='ghost';b.setAttribute('aria-pressed',id===city);b.onclick=()=>{city=id;store.set('dyr2_city',id);home()};L.appendChild(b)});
+  board();fetchBoards();
+}
+function confetti(){
+  for(let i=0;i<60;i++){const c=document.createElement('i');c.className='confetti';c.style.cssText=`left:${Math.random()*100}vw;background:${[BLUE,PALE,DEEP,MIST][i%4]};animation-delay:${Math.random()*.6}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
+}
+const mid=new Date(now);mid.setHours(24,0,0,0);const hrs=Math.max(1,Math.round((mid-now)/36e5));
+$('#next').textContent=`New challenge in ${hrs} hour${hrs>1?'s':''}`;
+$('#suggest').onsubmit=async e=>{
+  e.preventDefault();const c=$('#sc').value.trim(),b=$('#sbtn');if(!c)return;
+  b.disabled=true;$('#smsg').textContent='Sending…';
+  try{
+    const res=await fetch('https://formsubmit.co/ajax/info@vitalityritual.org',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({_subject:'Draw Your Route: city suggestion',city:c})});
+    // the relay can answer 200 and still refuse, so read what it says
+    const j=await res.json().catch(()=>({}));if(!res.ok||String(j.success)==='false')throw 0;
+    $('#sc').value='';$('#smsg').textContent='Thank you! Your suggestion was sent.';
+  }catch(x){$('#smsg').textContent='That didn’t send. Please try again in a bit.'}
+  b.disabled=false;
+};
+$('#dplay').onclick=()=>begin('daily');$('#play').onclick=()=>begin('five');$('#quit').onclick=home;
+home();
+</script>
+</body>
+</html>

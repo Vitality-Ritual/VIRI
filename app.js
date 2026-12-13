@@ -615,9 +615,14 @@ function toolFace(k){
     arcquiz:'<div class="tf tf-pale"><small>the viri quiz</small><b class="tf-it">Which winter arc</b><i class="tf-sc">are you?</i><svg class="tf-arc" viewBox="0 0 200 60" aria-hidden="true"><path d="M5 55C50 55 70 6 100 6s50 49 95 49"/></svg></div>',
     planner:'<div class="tf tf-blue"><i>your</i><b>winter arc</b><span>five questions, one plan</span><svg class="tf-arc" viewBox="0 0 200 60" aria-hidden="true"><path d="M5 50C40 50 50 30 80 30s40 20 60 8 40-28 55-30"/></svg></div>',
     printable:'<div class="tf tf-pale"><div class="tf-pages"><div class="tf-pg"></div><div class="tf-pg"></div><div class="tf-pg tf-pg-front"><em>30 days</em><div class="tf-hab"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></div></div></div></div>'
+  ,
+    route:'<div class="tf tf-mist"><i>draw your</i><b>route</b><svg class="tf-route" viewBox="0 0 200 90" aria-hidden="true"><path d="M40 70C10 50 30 14 70 22s40-20 80-6 30 52-6 56-40-14-62-2-28 12-42 0Z"/><circle cx="40" cy="70" r="6"/></svg></div>'
   };return faces[k]||'';}
 const TOOLS=[
-  {href:'#/read/vision-board',kicker:'New · Interactive',title:'The 2027 Vision Board Maker',
+  {href:'/draw-your-route/',kicker:'New · Game',title:'Draw Your Route',
+   text:'Draw a running loop from memory and feel, watch it run, and see how close you got. A new challenge every day.',
+   cta:'Play it',tile:toolFace('route')},
+  {href:'#/read/vision-board',kicker:'Interactive',title:'The 2027 Vision Board Maker',
    text:'Add your photos and your words, and save a phone wallpaper, a laptop wallpaper or a board to print.',
    cta:'Make my board',tile:toolFace('vision')},
   {from:'2026-11-29',href:'#/read/december-checklist',kicker:'Checklist · 4 weeks',title:'The December Checklist',
@@ -4431,11 +4436,11 @@ function privacyPage(){return `<article class="article-detail legal">
   <ul>
     <li><b>Supabase</b> &mdash; the database, your login, and your photographs</li>
     <li><b>Resend</b> &mdash; sends your confirmation, password-reset and notification emails</li>
-    <li><b>FormSubmit</b> &mdash; relays the contact form and report notifications to our inbox</li>
+    <li><b>FormSubmit</b> &mdash; relays the contact form, city suggestions and report notifications to our inbox</li>
     <li><b>GitHub Pages</b> &mdash; serves this website</li>
     <li><b>GoatCounter</b> &mdash; counts page visits, without cookies</li>
   </ul>
-  <p>The Explore map loads its tiles from OpenStreetMap. Links to studios, gyms and articles take you to other companies&rsquo; websites, which have their own policies.</p>
+  <p>The Explore map loads its tiles from OpenStreetMap. Draw Your Route loads its maps from OpenFreeMap and sends the line you draw to a routing service run by FOSSGIS, in Germany, to turn it into streets. If you post a score, your nickname and score are public. Links to studios, gyms and articles take you to other companies&rsquo; websites, which have their own policies.</p>
   <p><b>We do not sell your data, and we do not share it for advertising.</b> We would disclose information if the law required it, or to protect someone from harm.</p>
 
   <h2>Your photographs</h2>
