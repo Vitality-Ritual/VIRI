@@ -385,7 +385,7 @@ function run(p,dist,after){
   map.easeTo({center:p[0],zoom:16.7,pitch:60,bearing:bear,duration:1600});
   const step=t=>{
     if(mine!==anim)return;
-    const dt=then?Math.min((t-then)/1000,.05):0;then=t;done=skip?dist:Math.min(dist,done+dist/secs*dt*(fast?2:1));
+    const dt=then?Math.min((t-then)/1000,.05):0;then=t;done=skip?dist:Math.min(dist,done+dist/secs*dt*(fast?4:2));
     const a=along(p,cum,done),ahead=along(p,cum,done+.05).pos;
     if(hav(a.pos,ahead)>.004){const want=heading(a.pos,ahead);bear+=((want-bear+540)%360-180)*Math.min(dt*2.6,1)}
     runM.setLngLat(a.pos);show('done',[...p.slice(0,a.i),a.pos]);
