@@ -188,7 +188,7 @@ const now=new Date(),key=now.toLocaleDateString('en-CA'),dayN=Math.floor(Date.UT
 const LEVELS=['Easy','Medium','Hard'];
 // normal play: three of these are dealt at random each game. [label, miles, miles of map shown]
 const DIST=[['1 mile',1,.8],['5K',3.11,2],['10K',6.21,3.8],['Half marathon',13.1,8],['Marathon',26.2,15]];
-let deal=[];
+let deal=[],ran=[];
 function shuffled(){const a=[...DIST];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,3)}
 const level=i=>mode==='daily'?LEVELS[i]:deal[i][0];
 // the daily challenge: the same three routes for everyone
@@ -401,8 +401,8 @@ function run(p,dist,after){
 $('#done').onclick=()=>{
   if(locked||!snapped)return;const p=snapped,dist=miles(p);
   // bank the score as the run starts, so leaving mid-run cannot lose it
-  scores[ri]=points(dist,R[1]);total=scores.reduce((a,b)=>a+b,0);
-  if(mode==='daily'){const d=today();d.scores=scores.slice();if(ri===2){const y=new Date(now);y.setDate(y.getDate()-1);
+  scores[ri]=points(dist,R[1]);ran[ri]=dist;total=scores.reduce((a,b)=>a+b,0);
+  if(mode==='daily'){const d=today();d.scores=scores.slice();d.ran=ran.slice();if(ri===2){const y=new Date(now);y.setDate(y.getDate()-1);
     const was=load('dyr3_streak');d.streak=was&&was.key===y.toLocaleDateString('en-CA')?was.n+1:1;store.set('dyr3_streak',JSON.stringify({key,n:d.streak}))}
     store.set('dyr3_daily',JSON.stringify(d))}
   if(ri===2){if(mode!=='daily'){const b=load('dyr3_play');if(!b||total>b.total)store.set('dyr3_play',JSON.stringify({total,city}))}board()}
@@ -434,10 +434,10 @@ const squares=v=>'🟦'.repeat(Math.round(v/20))+'⬜'.repeat(5-Math.round(v/20)
 function shareText(){
   const when=now.toLocaleDateString('en-US',{month:'short',day:'numeric'}),cid=mode==='daily'?DCITY:city;
   const head=`Draw Your Route 🏃‍♀️ ${mode==='daily'?'Daily · '+when+' · ':''}${CITIES[cid].name}`;
-  const rows=scores.map((v,i)=>`${squares(v)} ${level(i)} ${v}`);
-  // part way through, include how close the round just run was
-  const detail=scores.length<3?[`Target ${R[1]} mi, I ran ${last.dist.toFixed(2)} mi`]:[`Total ${total}/300`];
-  return[head,...rows,...detail,'Can you beat me? '+location.origin+location.pathname].join('\n');
+  // each round: the distance you were given, what you actually ran, and how close that was
+  const rows=scores.map((v,i)=>{const given=mode==='daily'?DAILY[i][0]:deal[i][0];return`\n${given}${ran[i]?' → ran '+ran[i].toFixed(2)+' mi':''}\n${squares(v)} ${v}`});
+  const tail=scores.length<3?[]:[`Total ${total}/300`];
+  return[head,...rows,'',...tail,'Can you beat me? '+location.origin+location.pathname].join('\n');
 }
 async function share(b){
   const text=shareText();
@@ -506,7 +506,7 @@ $('#post').onsubmit=async e=>{
   btnP.disabled=false;
 };
 function begin(m){
-  mode=m;anim++;locked=false;deal=shuffled();
+  mode=m;anim++;locked=false;deal=shuffled();ran=m==='daily'?(today().ran||[]).slice():[];
   scores=m==='daily'?today().scores.slice():[];ri=Math.min(scores.length,2);total=scores.reduce((a,b)=>a+b,0);
   $('#home').hidden=true;$('#game').hidden=false;round();$('#game').scrollIntoView({behavior:'smooth'});
 }
