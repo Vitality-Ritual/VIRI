@@ -3,16 +3,17 @@
 #
 # Why: the app's pages live after a "#", which Pinterest, Google and link previews ignore,
 # so every article looked like the home page to them. Each generated page is the normal
-# site shell with the article's own title, description and image in <head>; a one-line
-# script then moves the address to /#/read/<id> (keeping ?from=...) before the app starts,
-# so the app runs exactly as it does today. It is not a redirect, so Google keeps the
-# /read/<id>/ address and indexes what the app draws there.
+# site shell with the article's own title, description and image in <head>, and the
+# article's text already in <main>, so Google reads it without running anything. The
+# page keeps its /read/<id>/ address (app.js takes the route from the path), and the
+# app redraws over the plain text when it starts.
 #
 # Run AFTER `ruby tools/check.rb --stamp` (the pages copy the new cache stamps from
 # index.html) and deploy the files it lists:
 #   ruby tools/make-article-pages.rb
 require 'cgi'
 require 'fileutils'
+require 'json'
 ROOT = File.expand_path('..', __dir__)
 WEB = File.join(ROOT, 'website')
 SITE = 'https://vitalityritual.org'
@@ -39,6 +40,24 @@ end
 
 shell = File.read(File.join(WEB, 'index.html'), encoding: 'utf-8')
 abort 'index.html has no <title>' unless shell =~ /<title>.*?<\/title>/m
+MAIN = '<main id="main" tabindex="-1"></main>'
+abort 'index.html has no empty <main>' unless shell.include?(MAIN)
+
+# The article text is built by JavaScript, so let headless Chrome run the site once and hand it over.
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+probe = File.join(WEB, '_extract.html')
+File.write(probe, shell.sub('</body>') { <<~'HTML' + '</body>' })
+  <script>addEventListener('load',()=>{const out={};allArticles().forEach(a=>out[a.id]=String(a.body||''));
+  const x=document.createElement('pre');x.id='x';x.textContent=btoa(unescape(encodeURIComponent(JSON.stringify(out))));document.body.replaceChildren(x);});</script>
+HTML
+dom = IO.popen([CHROME, '--headless=new', '--disable-gpu', '--virtual-time-budget=8000', '--dump-dom', "file://#{probe}"], err: File::NULL, &:read)
+File.delete(probe)
+packed = dom[/<pre id="x">([^<]+)<\/pre>/, 1] or abort 'could not read the article text'
+BODIES = JSON.parse(packed.unpack1('m').force_encoding('utf-8'))
+# plain reading copy: no forms, buttons or scripts
+def plain(html)
+  html.gsub(/<(script|style|form|button|dialog|svg|select|textarea)\b.*?<\/\1>/m, '').gsub(/<input\b[^>]*>/, '').gsub(/\son[a-z]+="[^"]*"/, '')
+end
 h = ->(s) { CGI.escapeHTML(s.to_s) }
 out = []
 
@@ -77,18 +96,20 @@ arts.each do |a|
     og_rel ? %(<meta property="og:image" content="#{SITE}/#{og_rel}">) : nil,
     %(<meta property="article:published_time" content="#{a[:date]}">),
     %(<meta name="twitter:card" content="summary_large_image">),
-    # move to the app's own address before app.js runs; ?from= stays in front of the #
-    %(<script>history.replaceState(null,'','/'+location.search+'#/read/#{a[:id]}');</script>),
   ].compact.join
   page = shell.sub(/<title>.*?<\/title>/m) { meta }
                 .sub(/<meta name="description" content="[^"]*">/) { '' }
+  body = plain(BODIES[a[:id]].to_s)
+  unless body.strip.empty?
+    page = page.sub(MAIN) { %(<main id="main" tabindex="-1"><article class="wrap" style="max-width:720px;margin:40px auto;padding:0 20px"><h1>#{h.(a[:title])}</h1><p>#{h.(a[:desc])}</p><div class="article-body">#{body}</div></article></main>) }
+  end
   dir = File.join(WEB, 'read', a[:id])
   FileUtils.mkdir_p(dir)
   File.write(File.join(dir, 'index.html'), page)
   out << "website/read/#{a[:id]}/index.html"
 end
 
-urls = ["#{SITE}/", "#{SITE}/tools/", "#{SITE}/quiz/", "#{SITE}/workout-quiz/", "#{SITE}/printable/", "#{SITE}/subscribe/"] + arts.map { |a| "#{SITE}/read/#{a[:id]}/" }
+urls = ["#{SITE}/", "#{SITE}/tools/", "#{SITE}/quiz/", "#{SITE}/workout-quiz/", "#{SITE}/printable/", "#{SITE}/subscribe/", "#{SITE}/draw-your-route/"] + arts.map { |a| "#{SITE}/read/#{a[:id]}/" }
 sitemap = %(<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n) +
   urls.map { |u| "  <url><loc>#{u}</loc></url>" }.join("\n") + "\n</urlset>\n"
 File.write(File.join(WEB, 'sitemap.xml'), sitemap)
