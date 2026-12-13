@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reset today's challenge · VIRI</title>
+<style>body{background:#f4eee2;color:#2a3646;font:300 18px/1.6 Arial,sans-serif;text-align:center;padding:60px 24px}a{color:#345578}</style>
+</head>
+<body>
+<p id="msg">Resetting…</p>
+<p><a href="/draw-your-route/">Back to Draw Your Route</a></p>
+<script>
+// clears today's challenge on this device only; the nickname and best game stay
+try{
+  localStorage.removeItem('dyr3_daily');
+  localStorage.removeItem('dyr3_streak');
+  const s=JSON.parse(localStorage.getItem('dyr3_sent')||'{}');delete s.day;localStorage.setItem('dyr3_sent',JSON.stringify(s));
+  document.getElementById('msg').textContent='Done. Today’s challenge is ready to play again on this device.';
+}catch(e){document.getElementById('msg').textContent='This browser would not let me reset it.'}
+</script>
+</body>
+</html>
