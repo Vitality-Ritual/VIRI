@@ -2978,3 +2978,5 @@ img[src$="loving-december-cover.jpg"]{object-position:center 17%}
 }
 @media (max-width:760px){.br-doors a{height:260px}.br-doors em{max-width:260px}}
 @media (max-width:760px){.br-doors b,.br-doors a:hover b{transform:translateY(-50px)}.br-doors em,.br-doors a:hover em{transform:translateY(-8px)}}
+
+.tf-route{width:62%;margin-top:14px}.tf-route path{fill:none;stroke:#345578;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.tf-route circle{fill:#345578}
