@@ -188,7 +188,7 @@ const now=new Date(),key=now.toLocaleDateString('en-CA'),dayN=Math.floor(Date.UT
 const LEVELS=['Easy','Medium','Hard'];
 // normal play: three of these are dealt at random each game. [label, miles, miles of map shown]
 const DIST=[['1 mile',1,.8],['5K',3.11,2],['10K',6.21,3.8],['Half marathon',13.1,8],['Marathon',26.2,15]];
-let deal=[],ran=[];
+let deal=[],ran=[],paths=[];
 function shuffled(){const a=[...DIST];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,3)}
 const level=i=>mode==='daily'?LEVELS[i]:deal[i][0];
 // the daily challenge: the same three routes for everyone
@@ -401,8 +401,8 @@ function run(p,dist,after){
 $('#done').onclick=()=>{
   if(locked||!snapped)return;const p=snapped,dist=miles(p);
   // bank the score as the run starts, so leaving mid-run cannot lose it
-  scores[ri]=points(dist,R[1]);ran[ri]=dist;total=scores.reduce((a,b)=>a+b,0);
-  if(mode==='daily'){const d=today();d.scores=scores.slice();d.ran=ran.slice();if(ri===2){const y=new Date(now);y.setDate(y.getDate()-1);
+  scores[ri]=points(dist,R[1]);ran[ri]=dist;paths[ri]=p.filter((q,i)=>i%Math.ceil(p.length/300)===0||i===p.length-1);total=scores.reduce((a,b)=>a+b,0);
+  if(mode==='daily'){const d=today();d.scores=scores.slice();d.ran=ran.slice();d.paths=paths.slice();if(ri===2){const y=new Date(now);y.setDate(y.getDate()-1);
     const was=load('dyr3_streak');d.streak=was&&was.key===y.toLocaleDateString('en-CA')?was.n+1:1;store.set('dyr3_streak',JSON.stringify({key,n:d.streak}))}
     store.set('dyr3_daily',JSON.stringify(d))}
   if(ri===2){if(mode!=='daily'){const b=load('dyr3_play');if(!b||total>b.total)store.set('dyr3_play',JSON.stringify({total,city}))}board()}
@@ -426,7 +426,7 @@ function reveal(dist,p){
     $('#result .big').innerHTML=`${total}<small style="font-size:18px"> / 300</small>`;
     $('#result p:nth-of-type(2)').textContent=scores.map((v,i)=>`${level(i)} ${v}`).join(' · ');
     if(mode!=='daily')btn('Play again',()=>begin('five'),1);
-    btn('Share my score',share);btn('Save share card',card,1);board();
+    btn('Share my score',share);btn('Share my routes picture',sharePicture);board();
   }
 }
 // a short text to send a friend, with squares like a daily word game
@@ -445,14 +445,38 @@ async function share(b){
   try{await navigator.clipboard.writeText(text);b.textContent='Copied! Paste it in a text'}
   catch(e){const t=document.createElement('textarea');t.value=text;t.readOnly=true;t.rows=7;t.style.cssText='width:100%;margin-top:10px;font:14px Jost,sans-serif';$('#result').appendChild(t);t.select()}
 }
+// a picture of all three routes to send along with the score
 function card(){
   const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
-  const T=(t,y,f,col)=>{g.fillStyle=col;g.font=f;g.textAlign='center';g.fillText(t,540,y,960)};
-  g.fillStyle=BLUE;g.fillRect(0,0,1080,1350);T('DRAW YOUR',150,"90px 'Bodoni Moda'",PAPER);T('route',260,"130px 'Mea Culpa'",PALE);
-  const squash=Math.cos(last.p[0][1]*Math.PI/180),xs=last.p.map(q=>q[0]*squash),ys=last.p.map(q=>-q[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx,h=Math.max(...ys)-my,s=Math.min(700/w,600/h);
-  g.strokeStyle=PAPER;g.lineWidth=12;g.lineCap=g.lineJoin='round';g.beginPath();xs.forEach((v,i)=>g[i?'lineTo':'moveTo'](540+(v-mx-w/2)*s,650+(ys[i]-my-h/2)*s));g.stroke();
-  T(total+' / 300',1110,"600 130px 'Bodoni Moda'",PAPER);T(scores.map((v,i)=>`${level(i)} ${v}`).join('  ·  '),1190,"40px Jost",PALE);T('vitalityritual.org',1280,"italic 36px 'Bodoni Moda'",PAPER);
-  const a=document.createElement('a');a.download='viri-my-route.png';a.href=c.toDataURL();a.click();
+  const T=(t,x,y,f,col,max)=>{g.fillStyle=col;g.font=f;g.textAlign='center';g.fillText(t,x,y,max||960)};
+  g.fillStyle=BLUE;g.fillRect(0,0,1080,1350);
+  T('DRAW YOUR',540,110,"76px 'Bodoni Moda'",PAPER);T('route',540,200,"112px 'Mea Culpa'",PALE);
+  const cid=mode==='daily'?DCITY:city,when=now.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  T((mode==='daily'?'Daily · '+when+' · ':'')+CITIES[cid].name,540,262,"34px Jost",PAPER);
+  scores.forEach((v,i)=>{
+    const top=300+i*300;
+    g.fillStyle=PAPER;g.beginPath();g.roundRect?g.roundRect(60,top,960,276,28):g.rect(60,top,960,276);g.fill();
+    const p=paths[i];
+    if(p&&p.length>1){
+      const squash=Math.cos(p[0][1]*Math.PI/180),xs=p.map(q=>q[0]*squash),ys=p.map(q=>-q[1]),mx=Math.min(...xs),my=Math.min(...ys),w=Math.max(...xs)-mx||1e-6,h=Math.max(...ys)-my||1e-6,z=Math.min(360/w,220/h);
+      const X=k=>290+(xs[k]-mx-w/2)*z,Y=k=>top+138+(ys[k]-my-h/2)*z;
+      g.strokeStyle=BLUE;g.lineWidth=9;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((q,k)=>g[k?'lineTo':'moveTo'](X(k),Y(k)));g.stroke();
+      g.fillStyle=BLUE;g.beginPath();g.arc(X(0),Y(0),13,0,7);g.fill();
+    }
+    T(mode==='daily'?DAILY[i][0]:deal[i][0],760,top+92,"56px 'Bodoni Moda'",BLUE,420);
+    if(ran[i])T('ran '+ran[i].toFixed(2)+' mi',760,top+154,"38px Jost",BLUE,420);
+    T(v+' / 100',760,top+236,"italic 62px 'Bodoni Moda'",BLUE,420);
+  });
+  T(total+' / 300',540,1262,"600 76px 'Bodoni Moda'",PAPER);T('vitalityritual.org/draw-your-route',540,1320,"32px Jost",PALE);
+  return c;
+}
+function sharePicture(b){
+  const url=card().toDataURL('image/png'),bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const file=new File([u],'viri-my-routes.png',{type:'image/png'});
+  const save=()=>{const a=document.createElement('a');a.download=file.name;a.href=url;a.click();b.textContent='Picture saved'};
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],text:shareText()}).catch(e=>{if(e.name!=='AbortError')save()});
+  else save();
 }
 // shared scoreboards: anyone can read them and add a score, nothing else
 const API='https://eohnjymuirxhkjqghumo.supabase.co/rest/v1/route_scores',AKEY='sb_publishable_03rO0S5GYdP843tBt1mRwQ_C3Vd2PHV';
@@ -506,7 +530,7 @@ $('#post').onsubmit=async e=>{
   btnP.disabled=false;
 };
 function begin(m){
-  mode=m;anim++;locked=false;deal=shuffled();ran=m==='daily'?(today().ran||[]).slice():[];
+  mode=m;anim++;locked=false;deal=shuffled();ran=m==='daily'?(today().ran||[]).slice():[];paths=m==='daily'?(today().paths||[]).slice():[];
   scores=m==='daily'?today().scores.slice():[];ri=Math.min(scores.length,2);total=scores.reduce((a,b)=>a+b,0);
   $('#home').hidden=true;$('#game').hidden=false;round();$('#game').scrollIntoView({behavior:'smooth'});
 }
