@@ -120,7 +120,7 @@ input{padding:11px 16px;border:1px solid var(--pale);border-radius:99px;font:400
       <p class="eyebrow">Or play anytime</p>
       <h2>Pick your city</h2>
       <div class="cities" id="cities"></div>
-      <p>Three rounds: easy (1 mile), medium (5K) and hard (10K). Up to 300 points.</p>
+      <p>Three rounds: easy (5K), medium (half marathon) and hard (full marathon). Up to 300 points.</p>
       <div class="row"><button id="play">Play</button></div>
     </section>
   </div>
@@ -185,10 +185,10 @@ const CITIES={
 };
 const now=new Date(),key=now.toLocaleDateString('en-CA'),dayN=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
 const LEVELS=['Easy','Medium','Hard'];
-const ROUNDS=[['1 mile',1,.8],['5K',3.11,2],['10K',6.21,3.8]];
+const ROUNDS=[['5K',3.11,2],['Half marathon',13.1,8],['Marathon',26.2,15]];
 // the daily challenge: the same three routes for everyone
 const DCITY=Object.keys(CITIES)[dayN%5];
-const DAILY=[[1,1.5,2],[3,3.5,4],[5,6,7]].map((set,i)=>{const n=Object.keys(CITIES[DCITY].spots),d=set[(dayN+i)%3];return[d+(d===1?' mile':' miles'),d,Math.max(1,d*.65),n[(dayN+i*2)%n.length]]});
+const DAILY=[[1,2,3.1],[6.2,8,10],[13.1,20,26.2]].map((set,i)=>{const n=Object.keys(CITIES[DCITY].spots),d=set[(dayN+i)%3];return[d+(d===1?' mile':' miles'),d,Math.max(1,d*.6),n[(dayN+i*2)%n.length]]});
 let city=store.get('dyr2_city')||'dc';if(!CITIES[city])city='dc';
 let mode,ri,scores=[],total=0,R,C,strokes=[],drawing=false,locked=false,moving=false,anim=0,snapId=0,snapped=null,last=null,map,ready,flagM,runM,fast=false,skip=false;
 $('#tick').textContent='Draw it ✦ Run it ✦ Five cities ✦ One daily shot ✦ Beat your friends ✦ '.repeat(8);
@@ -318,7 +318,7 @@ function despur(c){
 async function snap(){
   const id=++snapId,p=drawn();update('Finding the streets…');
   const pts=waypoints(p).map(q=>q[0].toFixed(5)+','+q[1].toFixed(5)).join(';');
-  const stop=new AbortController(),t=setTimeout(()=>stop.abort(),9000);
+  const stop=new AbortController(),t=setTimeout(()=>stop.abort(),20000);
   let c=null;
   try{const r=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pts}?overview=full&geometries=geojson&continue_straight=false`,{signal:stop.signal}),j=await r.json();if(j.code==='Ok')c=despur(j.routes[0].geometry.coordinates)}catch(e){}
   clearTimeout(t);if(id!==snapId)return;
