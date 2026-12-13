@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://vitalityritual.org/draw-your-route/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script data-goatcounter="https://vitalityritual.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500&family=Mea+Culpa&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500&family=Mea+Culpa&family=Cormorant+Garamond:wght@400&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -74,9 +74,33 @@ input{padding:11px 16px;border:1px solid var(--pale);border-radius:99px;font:400
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.ticker div,.confetti{animation:none}.confetti{display:none}}
+/* the VIRI site header, so the game sits inside the site */
+.sitebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--cream);padding:18px clamp(20px,4vw,56px)}
+.sitebar a{color:#555c66;text-decoration:none}
+.sitebar a.wm{color:var(--blue)}
+.backbar{background:var(--cream);padding:0 clamp(20px,4vw,56px) 12px}
+.backbar a{color:var(--blue);text-decoration:none;font:400 11px Jost,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.sitebar .wm{grid-column:2;font:400 clamp(26px,3vw,36px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.sitebar .side{display:flex;gap:22px;align-items:center;font:400 11px Jost,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.sitebar .left{grid-column:1;grid-row:1}.sitebar .right{grid-column:3;grid-row:1;justify-content:flex-end}
+.sitebar .pill{border:1px solid var(--pale);border-radius:99px;padding:6px 13px}
+.sitebar details{display:none;grid-column:3;grid-row:1;justify-self:end;position:relative}
+.sitebar summary{list-style:none;cursor:pointer;width:26px;padding:6px 0}
+.sitebar summary::-webkit-details-marker{display:none}
+.sitebar summary i{display:block;height:1px;background:var(--blue);margin:5px 0}
+.sitebar .drop{position:absolute;right:0;top:100%;z-index:50;background:var(--paper);border:1px solid var(--mist);border-radius:14px;padding:8px 22px;white-space:nowrap;text-align:right}
+.sitebar .drop a{display:block;padding:9px 0;font-size:15px}
+@media (max-width:760px){.sitebar .side{display:none}.sitebar details{display:block}.sitebar .wm{font-size:24px}}
 </style>
 </head>
 <body>
+<div class="sitebar">
+  <nav class="side left" aria-label="Main navigation"><a href="/#/read">Read</a><a href="/#/tools">Free Tools</a></nav>
+  <a class="wm" href="/" aria-label="VIRI, home">VIRI</a>
+  <nav class="side right" aria-label="Secondary navigation"><a href="/#/about">About</a><a class="pill" href="/#/subscribe">Subscribe</a></nav>
+  <details><summary aria-label="Open menu"><i></i><i></i><i></i></summary><nav class="drop" aria-label="Menu"><a href="/">Home</a><a href="/#/read">Read</a><a href="/#/tools">Free Tools</a><a href="/#/about">About</a><a href="/#/subscribe">Subscribe</a></nav></details>
+</div>
+<div class="backbar"><a href="/#/tools">← All free tools</a></div>
 <header>
   <p class="eyebrow"><a href="/" style="color:inherit">A free game from VIRI</a></p>
   <h1>Draw your<span>route</span></h1>
