@@ -91,6 +91,7 @@ input{padding:11px 16px;border:1px solid var(--pale);border-radius:99px;font:400
 .sitebar .drop{position:absolute;right:0;top:100%;z-index:50;background:var(--paper);border:1px solid var(--mist);border-radius:14px;padding:8px 22px;white-space:nowrap;text-align:right}
 .sitebar .drop a{display:block;padding:9px 0;font-size:15px}
 @media (max-width:760px){.sitebar .side{display:none}.sitebar details{display:block}.sitebar .wm{font-size:24px}}
+li small{display:block;font-size:12px;opacity:.7;line-height:1.3}
 </style>
 </head>
 <body>
@@ -400,7 +401,7 @@ $('#done').onclick=()=>{
   if(mode==='daily'){const d=today();d.scores=scores.slice();if(ri===2){const y=new Date(now);y.setDate(y.getDate()-1);
     const was=load('dyr3_streak');d.streak=was&&was.key===y.toLocaleDateString('en-CA')?was.n+1:1;store.set('dyr3_streak',JSON.stringify({key,n:d.streak}))}
     store.set('dyr3_daily',JSON.stringify(d))}
-  if(ri===2){if(mode!=='daily'){const b=load('dyr3_play');if(!b||total>b.total)store.set('dyr3_play',JSON.stringify({total}))}board()}
+  if(ri===2){if(mode!=='daily'){const b=load('dyr3_play');if(!b||total>b.total)store.set('dyr3_play',JSON.stringify({total,city}))}board()}
   $('#say').textContent='';run(p,dist,()=>reveal(dist,p));
 };
 const today=()=>{const d=load('dyr3_daily');return d&&d.key===key?d:{key,scores:[]}};
@@ -454,7 +455,7 @@ const API='https://eohnjymuirxhkjqghumo.supabase.co/rest/v1/route_scores',AKEY='
 let shared=null; // stays null if the shared board cannot be reached
 async function fetchBoards(){
   try{
-    const get=async q=>{const r=await fetch(`${API}?select=name,score&${q}&order=score.desc,created_at.asc&limit=10`,{headers:{apikey:AKEY}});if(!r.ok)throw 0;return r.json()};
+    const get=async q=>{const ask=cols=>fetch(`${API}?select=${cols}&${q}&order=score.desc,created_at.asc&limit=10`,{headers:{apikey:AKEY}});let r=await ask('name,score,city');if(r.status===400)r=await ask('name,score');if(!r.ok)throw 0;return r.json()};
     const[d,p]=await Promise.all([get('board=eq.daily&day=eq.'+key),get('board=eq.play')]);
     shared={daily:d,play:p};
   }catch(e){shared=null}
@@ -464,21 +465,21 @@ async function fetchBoards(){
 function pending(){
   const d=today(),p=load('dyr3_play'),sent=load('dyr3_sent')||{},out=[];
   if(d.scores.length===3&&sent.day!==key)out.push({board:'daily',day:key,score:d.scores.reduce((a,b)=>a+b,0)});
-  if(p&&!(sent.play>=p.total))out.push({board:'play',score:p.total});
+  if(p&&!(sent.play>=p.total))out.push({board:'play',score:p.total,city:p.city});
   return out;
 }
 function board(){
   const d=today(),p=load('dyr3_play'),nick=store.get('dyr2_nick')||'';
-  const fill=(sel,rows,empty)=>{
+  const fill=(sel,rows,empty,withCity)=>{
     const L=$(sel);L.textContent='';
     if(!rows.length){const li=document.createElement('li'),e=document.createElement('span');e.textContent=empty;li.appendChild(e);L.appendChild(li);return}
     let marked=false;
     rows.forEach((r,i)=>{const li=document.createElement('li');if(r.me||(!marked&&nick&&r.name===nick)){li.className='me';marked=true}
-      [['b',i+1],['span',r.name],['em',r.score]].forEach(([t,v])=>{const e=document.createElement(t);e.textContent=v;li.appendChild(e)});L.appendChild(li)});
+      [['b',i+1],['span',r.name],['em',r.score]].forEach(([t,v])=>{const e=document.createElement(t);e.textContent=v;li.appendChild(e)});if(withCity&&CITIES[r.city]){const c=document.createElement('small');c.textContent=CITIES[r.city].name;li.children[1].appendChild(c)}L.appendChild(li)});
   };
-  const own=v=>v===null?[]:[{name:nick||'You',score:v,me:1}],daily=d.scores.length===3?d.scores.reduce((a,b)=>a+b,0):null;
+  const own=(v,c)=>v===null?[]:[{name:nick||'You',score:v,city:c,me:1}],daily=d.scores.length===3?d.scores.reduce((a,b)=>a+b,0):null;
   fill('#board',shared?shared.daily:own(daily),shared?'No scores yet today. Be the first.':'Finish today’s challenge to see your score.');
-  fill('#board2',shared?shared.play:own(p?p.total:null),shared?'No scores yet. Be the first.':'Play three rounds to see your best.');
+  fill('#board2',shared?shared.play:own(p?p.total:null,p&&p.city),shared?'No scores yet. Be the first.':'Play three rounds to see your best.',true);
   $('#bsub').textContent=shared?'Today’s top scores, out of 300':'Your score today, out of 300';
   $('#bsub2').textContent=shared?'Best three-round games, out of 300':'Your best three-round game, out of 300';
   $('#post').hidden=!shared||!pending().length;
@@ -491,7 +492,8 @@ $('#post').onsubmit=async e=>{
   store.set('dyr2_nick',name);btnP.disabled=true;msg.textContent='Posting…';
   try{
     for(const row of pending()){
-      const r=await fetch(API,{method:'POST',headers:{apikey:AKEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({...row,name})});
+      const send=body=>fetch(API,{method:'POST',headers:{apikey:AKEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});
+      let r=await send({...row,name});if(r.status===400&&row.city){const{city:c,...rest}=row;r=await send({...rest,name})}
       if(!r.ok)throw 0;
       const sent=load('dyr3_sent')||{};if(row.board==='daily')sent.day=row.day;else sent.play=row.score;store.set('dyr3_sent',JSON.stringify(sent));
     }
