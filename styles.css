@@ -2980,3 +2980,15 @@ img[src$="loving-december-cover.jpg"]{object-position:center 17%}
 @media (max-width:760px){.br-doors b,.br-doors a:hover b{transform:translateY(-50px)}.br-doors em,.br-doors a:hover em{transform:translateY(-8px)}}
 
 .tf .tf-route{width:150px;height:68px;margin-top:14px;position:static}.tf-route path{fill:none;stroke:#345578;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.tf-route circle{fill:#345578}
+/* how-to article additions  */
+.article-prose .phase-label{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--taupe-deep);margin:54px 0 -8px;padding-top:26px;border-top:1px solid var(--line)}
+.article-prose .prose-hr{border:0;border-top:1px solid var(--line);margin:34px auto;width:56px}
+.article-prose .how-fig{margin:30px 0 34px;text-align:center}
+.article-prose .how-fig img{display:block;margin:0 auto;max-width:100%;height:auto;border:1px solid var(--line)}
+.article-prose .how-fig.tall img{max-width:min(100%,520px)}
+.article-prose .how-fig.logo img{max-width:min(100%,200px);border:0}
+.article-prose .how-fig figcaption{margin-top:12px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-style:normal}
+.article-prose blockquote.prompt{margin:26px 0 30px;padding:20px 24px 4px;background:var(--cream-2);border:1px solid var(--line);border-left:3px solid var(--taupe)}
+.article-prose blockquote.prompt p{font-size:16px;color:var(--ink)}
+.article-prose blockquote.prompt ul{margin-bottom:20px}
+.article-prose ol ol{list-style:lower-alpha;margin:8px 0 8px}
