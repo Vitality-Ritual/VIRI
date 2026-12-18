@@ -182,7 +182,9 @@ const CITIES={
  nyc:{name:'New York',spots:{'Washington Square':[-73.9973,40.7308],'Union Square':[-73.9904,40.7359],'Columbus Circle':[-73.9819,40.7681],'City Hall':[-74.006,40.7128],'Times Square':[-73.9855,40.758],'the Met':[-73.9632,40.7794],'Bryant Park':[-73.9832,40.7536]}},
  chi:{name:'Chicago',spots:{'Millennium Park':[-87.6226,41.8826],'Navy Pier':[-87.6051,41.8917],'Lincoln Park Zoo':[-87.6338,41.9211],'Grant Park':[-87.6189,41.8756],'Willis Tower':[-87.6359,41.8789],'Water Tower':[-87.6244,41.8972],'Wrigley Field':[-87.6553,41.9484]}},
  bos:{name:'Boston',spots:{'Boston Common':[-71.0638,42.355],'Copley Square':[-71.0772,42.3499],'Faneuil Hall':[-71.0552,42.36],'Fenway Park':[-71.0972,42.3467],'Harvard Square':[-71.119,42.3734],'the State House':[-71.0636,42.3588],'South Station':[-71.0552,42.3523]}},
- lon:{name:'London',spots:{'Buckingham Palace':[-.1419,51.5014],'Trafalgar Square':[-.1281,51.508],'Tower Bridge':[-.0754,51.5055],'Hyde Park Corner':[-.1527,51.5027],'Big Ben':[-.1246,51.5007],'St Paul’s':[-.0984,51.5138],'King’s Cross':[-.124,51.5308]}}
+ lon:{name:'London',spots:{'Buckingham Palace':[-.1419,51.5014],'Trafalgar Square':[-.1281,51.508],'Tower Bridge':[-.0754,51.5055],'Hyde Park Corner':[-.1527,51.5027],'Big Ben':[-.1246,51.5007],'St Paul’s':[-.0984,51.5138],'King’s Cross':[-.124,51.5308]}},
+ den:{name:'Denver',spots:{'Union Station':[-105.0002,39.7529],'Civic Center Park':[-104.9884,39.7367],'Coors Field':[-104.9942,39.7559],'Confluence Park':[-105.0089,39.7542],'City Park':[-104.9506,39.7475],'Cheesman Park':[-104.9663,39.7314],'Washington Park':[-104.9712,39.6993]}},
+ par:{name:'Paris',spots:{'the Eiffel Tower':[2.2945,48.8584],'the Louvre':[2.3376,48.8606],'Notre-Dame':[2.35,48.853],'the Arc de Triomphe':[2.295,48.8738],'Sacré-Cœur':[2.3431,48.8867],'Luxembourg Gardens':[2.3372,48.8462],'Place de la Concorde':[2.3212,48.8656]}}
 };
 const now=new Date(),key=now.toLocaleDateString('en-CA'),dayN=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
 const LEVELS=['Easy','Medium','Hard'];
@@ -196,11 +198,11 @@ let deal=[],ran=[],paths=[];
 const shuffled=()=>TIERS.map(t=>t[Math.floor(Math.random()*t.length)]);
 const level=i=>mode==='daily'?LEVELS[i]:LEVELS[i]+', '+deal[i][0];
 // the daily challenge: the same three routes for everyone
-const DCITY=Object.keys(CITIES)[dayN%5];
+const DCITY=Object.keys(CITIES)[dayN%Object.keys(CITIES).length];
 const DAILY=[[1,2,3.1],[6.2,8,10],[13.1,20,26.2]].map((set,i)=>{const n=Object.keys(CITIES[DCITY].spots),d=set[(dayN+i)%3];return[d+(d===1?' mile':' miles'),d,Math.max(1,d*.6),n[(dayN+i*2)%n.length]]});
 let city=store.get('dyr2_city')||'dc';if(!CITIES[city])city='dc';
 let mode,ri,scores=[],total=0,R,C,strokes=[],drawing=false,locked=false,moving=false,anim=0,snapId=0,snapped=null,last=null,map,ready,flagM,runM,fast=false,skip=false;
-$('#tick').textContent='Draw it ✦ Run it ✦ Five cities ✦ One daily shot ✦ Beat your friends ✦ '.repeat(8);
+$('#tick').textContent='Draw it ✦ Run it ✦ Seven cities ✦ One daily shot ✦ Beat your friends ✦ '.repeat(8);
 
 const hav=(a,b)=>{const r=Math.PI/180,p=(b[1]-a[1])*r,l=(b[0]-a[0])*r,h=Math.sin(p/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(l/2)**2;return 7917.5*Math.asin(Math.sqrt(h))};
 const miles=p=>p.reduce((d,q,i)=>i?d+hav(p[i-1],q):0,0);
