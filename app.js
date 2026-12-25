@@ -4419,7 +4419,7 @@ function postActivity(pre,edit){
 function privacyPage(){return `<article class="article-detail legal">
   <p class="eyebrow">VIRI</p>
   <h1>Your privacy</h1>
-  <p class="legal-date">Last updated 12 November 2026</p>
+  <p class="legal-date">Last updated 25 December 2026</p>
 
   <h2>Who we are</h2>
   <p>VIRI (Vitality Ritual) is a service for finding people to work out with. It is run by Margaret Cole, in Washington, DC. You can reach us about anything on this page at <a href="mailto:info@vitalityritual.org">info@vitalityritual.org</a>, and we will give you a postal address if you ask for one.</p>
@@ -4431,8 +4431,8 @@ function privacyPage(){return `<article class="article-detail legal">
   <p><b>What you do on VIRI:</b> sessions you log (activity, place, how long, how far, any note or photograph, the date, who you were with), classes you add to your plan, studios you save, people you connect with, and messages you send.</p>
   <p><b>Safety records:</b> if you report someone, we keep what you told us. If you block someone, we keep that too.</p>
   <p>Reports are read by the people who run VIRI. We can suspend an account, which hides the member and stops her signing in, or delete it. We record who took the action, when, and any note we made. A report about someone is kept after she leaves, because it is the record of what happened.</p>
-  <p><b>If you subscribe to the VIRI edit</b> we keep your email address, and the date you signed up, and nothing else, so we can send it to you. You do not need an account to subscribe, and subscribing does not make one. Every issue has an unsubscribe link, and you can ask us to remove you at any time.</p>
-  <p>We count visits with <b>GoatCounter</b>, a privacy-friendly analytics service. It uses no cookies and does not identify you: it records which pages are read, which site sent the visitor, and general details such as browser, screen size and country. It does not store your IP address. There is no tracking pixel and no advertising network on this site. Nobody is following you around the internet on our behalf.</p>
+  <p><b>If you subscribe to the VIRI edit</b> we keep your email address and the date you signed up, so we can send it to you. We also record whether you open each issue and which links you click, so we can see what is useful. This works through a tiny invisible image in the email and by routing links through links.vitalityritual.org. You can switch off image loading in your email app to avoid the open count. You do not need an account to subscribe, and subscribing does not make one. Every issue has an unsubscribe link, and you can ask us to remove you at any time.</p>
+  <p>We count visits with <b>GoatCounter</b>, a privacy-friendly analytics service. It uses no cookies and does not identify you: it records which pages are read, which site sent the visitor, and general details such as browser, screen size and country. It does not store your IP address. There is no tracking pixel and no advertising network on this website (the newsletter is covered above). Nobody is following you around the internet on our behalf.</p>
 
   <h2>Who sees your sessions</h2>
   <p>Your sessions are visible to you and to your friends, and to nobody else. Friends can like a session, comment on it, and like or reply to each other&rsquo;s comments. You can delete any comment on your own sessions, and anyone can delete their own comments. Likes and comments are deleted when the session or the account is.</p>
