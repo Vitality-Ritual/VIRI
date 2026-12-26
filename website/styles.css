@@ -3060,3 +3060,6 @@ img[src$="loving-december-cover.jpg"]{object-position:center 17%}
 .article-prose .pr{min-width:0}.article-prose .pr .sheet h3,.article-prose .pr h4{text-transform:none;letter-spacing:normal;text-align:left}.article-prose .pr .get h3{text-align:center}.article-prose:has(>.pr){min-width:0}
 .article-prose .pr .get .edit-sub button{flex:0 0 auto;min-height:48px}.article-prose .pr .get .edit-sub-kicker{font-size:11px;letter-spacing:.22em;line-height:1.6}.article-prose .pr .get .edit-sub-note{font-size:14px;margin-top:12px}
 .article-prose .pr .get a.button,.article-prose .pr .get a.button:hover{color:#fbf8f1;text-decoration:none}
+
+/* 2027 bucket list */
+.article-prose .bl h2{margin-top:52px;text-transform:none;letter-spacing:normal}.article-prose .bl h2 span{display:block;font:italic 400 30px 'Bodoni Moda',serif;color:#546c89}.article-prose .bl figure{margin:18px auto;max-width:440px}.article-prose .bl figure img{display:block;width:100%;height:auto}.article-prose .bl .bl-save{text-align:center}
