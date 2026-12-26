@@ -3059,3 +3059,4 @@ img[src$="loving-december-cover.jpg"]{object-position:center 17%}
 .article-prose .pr .sheet h3{margin-top:0}.article-prose .pr .lines{padding:0}.article-prose .pr .get .edit-sub{margin:0;border:0;padding:0;background:none}
 .article-prose .pr{min-width:0}.article-prose .pr .sheet h3,.article-prose .pr h4{text-transform:none;letter-spacing:normal;text-align:left}.article-prose .pr .get h3{text-align:center}.article-prose:has(>.pr){min-width:0}
 .article-prose .pr .get .edit-sub button{flex:0 0 auto;min-height:48px}.article-prose .pr .get .edit-sub-kicker{font-size:11px;letter-spacing:.22em;line-height:1.6}.article-prose .pr .get .edit-sub-note{font-size:14px;margin-top:12px}
+.article-prose .pr .get a.button,.article-prose .pr .get a.button:hover{color:#fbf8f1;text-decoration:none}
