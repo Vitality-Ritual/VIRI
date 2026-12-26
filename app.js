@@ -1389,7 +1389,8 @@ const EDIT_QUESTIONS={
   '6':'What word do you want to define your December?',
   '7':'What do you want to be different in 2027?',
   '8':'What have you been putting off?',
-  '9':'What would you build if it only took a week?'
+  '9':'What would you build if it only took a week?',
+  '10':'What rating are you giving yourself for 2026?'
 };
 const EDIT_QUESTION_NOTES={
   '1':'Morning runs, less scrolling, an actual budget, anything goes.',
@@ -1400,7 +1401,8 @@ const EDIT_QUESTION_NOTES={
   '6':'Consistency, discipline, calm, investment. Tell me yours.',
   '7':'A job, a habit, a trip, a finish line. Tell me yours.',
   '8':'A book, an email, an appointment, a hobby. Tell me yours.',
-  '9':'A website, a newsletter, a side project. Tell me yours.'
+  '9':'A website, a newsletter, a side project. Tell me yours.',
+  '10':'Exceeds, meets or needs work. Tell me yours.'
 };
 let replySent=null;
 function replyPage(issue){
