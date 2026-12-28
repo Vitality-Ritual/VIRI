@@ -35,7 +35,9 @@ def api(method, path, body = nil)
 end
 
 # Obvious test sign-ups that must never go onto the list.
-IGNORE = %w[meow@meow.com].freeze
+# Addresses the owner removed are kept in a local file (not in the repo), so a sync never re-adds them.
+LOCAL_IGNORE = File.expand_path('~/.config/viri/sync_ignore.txt')
+IGNORE = (%w[meow@meow.com] + (File.exist?(LOCAL_IGNORE) ? File.read(LOCAL_IGNORE).split.map(&:downcase) : [])).freeze
 
 dry = ARGV.delete('--dry-run')
 wanted = ARGV.flat_map { |a| a.split(/[\s,;]+/) }.map { |e| e.strip.downcase }.reject(&:empty?).uniq - IGNORE
