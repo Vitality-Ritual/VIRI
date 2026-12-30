@@ -29,15 +29,18 @@ pages.each do |n|
     h = h.sub('<body', "<body data-site=\"1\"").sub(/<body[^>]*>/) { |b| b + "<script>if(!location.hash)location.replace('#guides');if(location.hash==='#tools')location.replace('../#/tools');addEventListener('hashchange',function(){if(location.hash==='#tools')location.replace('../#/tools')})</script>" }
   end
   h = h.sub('</title>') { '</title>' + META } if n == 'browse'
+  # visit counts, before anything else on the page reads the address
+  h = h.sub('</title>') { '</title><script src="ns-count.js"></script>' }
   File.write("#{to}/#{n}.html", h)
 end
 FileUtils.cp("#{from}/ns-auth.js", "#{to}/ns-auth.js")
 FileUtils.cp("#{from}/ns-footer.js", "#{to}/ns-footer.js")
+FileUtils.cp("#{from}/ns-count.js", "#{to}/ns-count.js")
 # the 15 minute course has a Watch option: four videos and the switch that shows them
 (1..4).each { |i| %w[html m4a].each { |x| FileUtils.cp("#{from}/video-part#{i}.#{x}", to) } }
 FileUtils.cp("#{from}/video-option.js", to)
 # the weekend and the month: sixteen videos each
 %w[weekend month].each { |c| (1..16).each { |i| %w[html m4a].each { |x| f = "#{from}/video-l#{i}-#{c}.#{x}"; abort "empty #{f}" unless File.size?(f); FileUtils.cp(f, to) } } }
 File.write("#{to}/ns-config.js", "// public by design, the same values as db.js\nwindow.NS_CONFIG = window.NS_CONFIG || { url: '#{url}', key: '#{key}' };\n")
-File.write("#{to}/index.html", "<!DOCTYPE html><meta charset=\"utf-8\"><title>VIRI Night School</title>" + META + "<meta http-equiv=\"refresh\" content=\"0;url=browse.html#guides\"><a href=\"browse.html#guides\">Night School</a>\n")
+File.write("#{to}/index.html", "<!DOCTYPE html><meta charset=\"utf-8\"><title>VIRI Night School</title>" + META + "<script>try{var r=new URL(document.referrer);if(r.hostname!==location.hostname)sessionStorage.setItem('viri-ns-ref',r.origin+r.pathname)}catch(e){}location.replace('browse.html'+location.search+'#guides')</script><noscript><meta http-equiv=\"refresh\" content=\"0;url=browse.html#guides\"></noscript><a href=\"browse.html#guides\">Night School</a>\n")
 puts "#{pages.size} pages copied to website/night-school"
