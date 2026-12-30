@@ -3193,7 +3193,7 @@ img[src$="loving-december-cover.jpg"]{object-position:center 17%}
   <h1>Tools for life outside the inbox.</h1>
   <p>Free things we made to help you plan, track and actually keep going. More are on the way.</p>
 </div></section>
-<section class="wrap tools-grid"><a class="tool-card" href="#/guides"><div class="tool-tile"><div class="fg-face"><span><em>night</em><b>School</b></span></div></div><div class="tool-body"><p class="tool-kicker">New · Night School</p><h2>VIRI Night School</h2><p>Learn something properly, in fifteen minutes, a weekend or a month. Read it, watch it or listen to it.</p><span class="tool-cta">Browse the courses →</span></div></a><a class="tool-card" href="/draw-your-route/">
+<section class="wrap tools-grid"><a class="tool-card" href="#/guides"><div class="tool-tile"><div class="fg-face"><span><em>night</em><b>School</b></span></div></div><div class="tool-body"><p class="tool-kicker">New · Night School</p><h2>VIRI Night School</h2><p>Learn something properly, in fifteen minutes, a weekend or a month. Read it or watch it.</p><span class="tool-cta">Browse the courses →</span></div></a><a class="tool-card" href="/draw-your-route/">
   <div class="tool-tile"><div class="tf tf-mist"><i>draw your</i><b>route</b><svg class="tf-route" viewBox="0 0 200 90" aria-hidden="true"><path d="M40 70C10 50 30 14 70 22s40-20 80-6 30 52-6 56-40-14-62-2-28 12-42 0Z"/><circle cx="40" cy="70" r="6"/></svg></div></div>
   <div class="tool-body"><p class="tool-kicker">New · Game</p><h2>Draw Your Route</h2><p>Draw a running loop from memory and feel, watch it run, and see how close you got. A new challenge every day.</p><span class="tool-cta">Play it →</span></div>
 </a><a class="tool-card" href="#/read/vision-board">
@@ -3310,7 +3310,7 @@ function open(i){cur=i;const g=G[i];const back=g.live&&i===0?resume():null;
   <div class="ns-weeks">${g.weeks.map((w,j)=>`<div class="ns-week c${[0,1,1,0][j]}" tabindex="0"><div><i>part ${W[j]}</i><h3>${w}</h3><p>${i===0?C[j][1].map(l=>l[0]).join('<br>'):D[i][j]}</p></div></div>`).join('')}</div>
   <h2 class="ns-h"><i>take it</i>your way</h2>
   <div class="ns-ways"><div><b>15</b>minutes<small>The short version</small></div><div><b>1</b>weekend<small>All 16 lessons in two days</small></div><div><b>4</b>weeks<small>The whole course</small></div></div>
-  <p class="ns-rwl">Read it <em>·</em> Watch it <em>·</em> Listening coming soon</p>
+  <p class="ns-rwl">Read it <em>·</em> Watch it</p>
   <div class="ns-cta"><div><i>${back?'welcome back':g.live?'ready when you are':'on its way'}</i>${back?`<a class="ns-go" href="${back}">Continue where you left off</a><button id="fg-pick" class="ns-change">Change your format</button>`:`<button id="fg-pick" ${g.live?'':'disabled'}>${g.live?'Build your course':'Not ready yet'}</button>`}${g.live&&!signed()?'<p class="ns-resume">Already started your course? <a href="browse.html#login">Sign in here</a> to resume your progress.</p>':''}</div></div>
   <p class="ns-how" style="text-align:center;margin:64px 0 0"><a href="how.html" style="display:inline-block;border:1px solid #345578;border-radius:40px;padding:14px 34px;font:400 12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#345578;text-decoration:none">How we make our courses</a></p>`;
   $('#fg-name').textContent=g.n;$('#fg-msg').textContent='The 15 minute version is open to everyone. The weekend and month need a free account.';show('one')}
@@ -3324,7 +3324,7 @@ function ready(){
   const list=w=>C[w][1].map(l=>l[0]).join(' · ');
   const steps=len===0?[['Today','Attention, memory, habits and your phone, in short','Four short parts, start to finish.']]:len===1?[0,1,2,3].map(j=>[j<2?'Saturday':'Sunday',C[j][0],list(j)]):C.map((w,j)=>['Part '+W[j],w[0],list(j)]);
   $('#fg-ready').innerHTML=`<div class="ns-hero"><div><i>your night school</i><h1>${g.n}</h1><p>Class is ready when you are.</p></div></div>
-  <div class="ns-ways st"><div><em>your pace</em>${L[0]}<small>${L[1]}</small></div><div><em>your style</em>${len===0?'Quick read':plan?'Follow the plan':'Wander'}<small>${len===0?'Nothing to unlock':plan?'Activities unlock what’s next':'Everything open'}</small></div><div><em>your format</em><span class="ns-fmt"><button class="on">Read</button><button>Watch</button><button disabled>Listen</button></span><small>Listen is coming soon</small></div></div>
+  <div class="ns-ways st"><div><em>your pace</em>${L[0]}<small>${L[1]}</small></div><div><em>your style</em>${len===0?'Quick read':plan?'Follow the plan':'Wander'}<small>${len===0?'Nothing to unlock':plan?'Activities unlock what’s next':'Everything open'}</small></div><div><em>your format</em><span class="ns-fmt"><button class="on">Read</button><button>Watch</button></span></div></div>
   <h2 class="ns-h"><i>here’s your</i>class schedule</h2>
   <ol class="ns-sched">${steps.map(([k,t,d],j)=>`<li class="${j?'':'first'}"><i>${k.toLowerCase()}</i><div><h3>${t}</h3><p>${len===0?d:d.split(' · ').map((x,q)=>(j*4+q+1)+'. '+x).join(' · ')}</p></div><span>${j===0?'Start here':plan?'Locked until you finish the one before':'Open'}</span></li>`).join('')}</ol>
   <div class="ns-cta"><div><i>first up</i><h3>${steps[0][1]}</h3><a class="ns-begin" href="lesson.html">${L[3]}</a></div></div>
