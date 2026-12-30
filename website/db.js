@@ -78,13 +78,10 @@ async function dbBoot(){
   const c = db();
   if (!c) return null;
   const claim = dbClaimUrlSession();
-  const { data } = await c.auth.getSession();
-  authUser = data?.session?.user || null;
-  if (authUser) await dbLoadProfile();
-  c.auth.onAuthStateChange((_e, s) => {
-    authUser = s?.user || null;
-    if (!authUser) state.profile = null;
-  });
+  /* The community is closed. A session in this browser now belongs to a Night
+     School account, which night-school/ handles itself; reading it here would
+     show the old member menu to someone who only signed up for a course. */
+  authUser = null;
   return { user: authUser, claim };
 }
 

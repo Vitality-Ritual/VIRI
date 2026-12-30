@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Video: Attention · VIRI Night School</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&family=Mea+Culpa&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f4eee2;color:#253140;font:300 17px/1.6 Jost,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px 14px}
+h1{font:400 22px 'Bodoni Moda',serif;color:#345578;margin:0 0 14px;text-align:center}
+.box{width:min(1100px,100%)}
+canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;cursor:pointer;background:#f4eee2;border:1px solid #c9bfb0}
+.bar{display:flex;align-items:center;gap:14px;margin-top:12px}
+button{font:400 13px Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;background:#345578;color:#fbf8f1;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;min-width:110px}
+input{flex:1;min-width:0;accent-color:#345578}
+span{font-size:14px;color:#546c89;min-width:86px;text-align:right}
+.track{position:relative;flex:1;min-width:0;display:flex;padding:8px 0}.track input{width:100%;margin:0}
+#tip{position:absolute;bottom:100%;transform:translateX(-50%);background:#345578;color:#fbf8f1;font-size:13px;min-width:0;text-align:center;padding:3px 9px;border-radius:6px;pointer-events:none;white-space:nowrap}#tip[hidden]{display:none}
+</style></head><body>
+<div class="box">
+<h1>The Brain and Attention · Part 1</h1>
+<canvas id="c" width="1280" height="720" aria-label="Narrated lesson on attention with on-screen words"></canvas>
+<div class="bar"><button id="play">Play</button><div class="track"><input id="seek" type="range" min="0" step="0.1" value="0" aria-label="Position in video"><span id="tip" hidden></span></div><span id="clock"></span></div>
+</div>
+<script>
+(function(){
+var TIMES=[{"n":"title","d":5.2,"c":[0.6,1.2,2.6]},{"n":"senses","d":12.18,"c":[0.56,4.04,7.63]},{"n":"setup","d":8.68,"c":[0.56,2.0,6.53]},{"n":"demo","d":18.0,"c":[]},{"n":"reveal","d":18.59,"c":[0.4,3.79,6.84,15.23]},{"n":"card1","d":6.1,"c":[0.56,2.98]},{"n":"gorilla","d":18.72,"c":[0.42,4.03,8.8,11.27,15.41]},{"n":"fight","d":14.27,"c":[0.56,6.68,10.0]},{"n":"police","d":19.61,"c":[0.7,2.48,10.36,15.42]},{"n":"card2","d":7.06,"c":[0.63,3.45]},{"n":"party","d":9.75,"c":[2.0,5.18,7.7]},{"n":"ears","d":12.83,"c":[0.56,5.21,8.96]},{"n":"radio","d":11.19,"c":[0.56,5.02]},{"n":"card3","d":7.92,"c":[0.63,3.29]},{"n":"switch","d":9.81,"c":[0.42,4.14,7.48]},{"n":"driving","d":10.93,"c":[0.63,2.57,7.0]},{"n":"stress","d":19.2,"c":[0.7,2.51,7.99,14.54]},{"n":"take","d":13.94,"c":[0.77,2.71,6.25,9.18]},{"n":"end","d":8.867,"c":[0.7]}];
+var C=document.getElementById('c'),g=C.getContext('2d');
+var BLUE='#345578',INK='#253140',CREAM='#f4eee2',PAPER='#fbf8f1',PALE='#d6e0ed',MUTED='#546c89',GREY='#a3adba';
+function clamp(x){return Math.max(0,Math.min(1,x))}
+function ease(x){x=clamp(x);return x*x*(3-2*x)}
+function show(t,at,d){return ease((t-at)/(d||.7))}
+function hide(t,at){return 1-ease((t-at)/.5)}
+var SANS="Jost,sans-serif",SCRIPT="'Mea Culpa',cursive";
+function text(s,x,y,size,o){o=o||{};var a=o.a===undefined?1:o.a;if(a<=0)return;g.save();g.globalAlpha*=a;g.fillStyle=o.c||INK;
+ g.font=(o.i?'italic ':'')+(o.w||400)+' '+size+'px '+(o.f||"'Bodoni Moda',serif");g.textAlign=o.al||'center';g.textBaseline='middle';
+ if(o.ls&&'letterSpacing' in g)g.letterSpacing=o.ls;g.fillText(s,x,y+(o.still?0:(1-a)*10));g.restore()}
+function body(s,x,y,size,a,c){text(s,x,y,size,{f:SANS,w:300,a:a,c:c})}
+function dot(x,y,r,c,a){a=a===undefined?1:a;if(a<=0)return;g.save();g.globalAlpha*=a;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+function ring(x,y,r,a,c){if(a<=0)return;g.save();g.globalAlpha*=a;g.strokeStyle=c||BLUE;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.restore()}
+function box(x,y,w,h,c,a,r){a=a===undefined?1:a;if(a<=0)return;g.save();g.globalAlpha*=a;g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r||14);g.fill();g.restore()}
+function rule(y,a){if(a<=0)return;g.save();g.globalAlpha*=a;g.strokeStyle=BLUE;g.lineWidth=2;var w=370*a;[0,7].forEach(function(o){g.beginPath();g.moveTo(610-w,y+o);g.lineTo(610,y+o);g.moveTo(670,y+o);g.lineTo(670+w,y+o);g.stroke()});text('✦',640,y+4,26,{c:BLUE,still:1});g.restore()}
+function head(t,n,title){text('idea '+n,640,72,52,{f:SCRIPT,c:BLUE,a:show(t,0)});text(title,640,136,48,{c:BLUE,a:show(t,.25)})}
+/* the three-idea marker that carries one idea into the next */
+function card(t,c,k,word,title){
+ var X=[440,640,840],y=170;
+ g.save();g.strokeStyle=PALE;g.lineWidth=4;g.beginPath();g.moveTo(X[0],y);g.lineTo(X[2],y);g.stroke();g.restore();
+ X.forEach(function(x,i){dot(x,y,14,i<k?BLUE:PALE)});
+ var from=X[Math.max(0,k-1)],u=ease((t-c[1]+.4)/1.2),x=k?from+(X[k]-from)*u:X[0];
+ if(k){g.save();g.strokeStyle=BLUE;g.lineWidth=4;g.beginPath();g.moveTo(from,y);g.lineTo(x,y);g.stroke();g.restore()}
+ dot(x,y,22,BLUE,k?1:show(t,c[1]-.4));
+ text('idea '+word,640,320,72,{f:SCRIPT,c:BLUE,a:show(t,c[1])});
+ var p=title.split('|');p.forEach(function(s,i){text(s,640,440+i*70,56,{c:BLUE,a:show(t,c[1]+.8+i*.15)})})}
+/* ---- the test: blue team, grey team, and a grey square that drifts through ---- */
+function mover(i,t){var bx=[380,700,930,450,760,860][i],by=[260,480,270,500,240,450][i];
+ return [bx+Math.sin(t*(1.1+i*.23)+i*2)*150+Math.sin(t*2.3+i)*40, by+Math.cos(t*(.9+i*.19)+i)*110+Math.sin(t*1.7+i*3)*30]}
+function ball(ids,t,every,off,col){var k=Math.floor((t+off)/every),u=ease(((t+off)/every-k)*1.7),a=mover(ids[k%3],t),b=mover(ids[(k+1)%3],t);
+ dot(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-34-Math.sin(u*Math.PI)*50,13,col)}
+function game(t,mark){
+ var u=(t-4)/10,sx=-60+1400*u,sy=375+Math.sin(u*5)*18;
+ if(u>0&&u<1){box(sx-32,sy-32,64,64,GREY,1,22);if(mark){ring(sx,sy,62,mark,INK)}}
+ for(var i=0;i<6;i++){var p=mover(i,t);dot(p[0],p[1],36,i<3?BLUE:GREY)}
+ ball([0,1,2],t,.82,0,INK);ball([3,4,5],t,1.03,.4,'#6d7785')}
+
+var DRAW={
+title:function(t,c){
+ text('NIGHT SCHOOL',640,190,26,{f:SANS,ls:'8px',c:MUTED,a:show(t,c[0]-.3)});
+ text('Attention',640,325,150,{c:BLUE,a:show(t,c[1]-.3,1.2)});rule(440,show(t,c[1]+.3,1.4));
+ text('You cannot take it all in.',640,520,46,{i:1,c:MUTED,a:show(t,c[2])})},
+senses:function(t,c){
+ var f=ease((t-c[2])/1.6),items=[['the hum in the room',c[0]+1,330,230],['the feel of your chair',c[0]+2.6,960,230],['the light',c[0]+3.4,300,500],['a notification',c[0]+4,990,500]];
+ items.forEach(function(it){body(it[0],it[2],it[3],42,show(t,it[1])*(1-f*.75),MUTED)});
+ g.save();g.globalAlpha*=f;box(430,310,420,110,PALE,1,55);g.restore();
+ body('this video',640,365,48,show(t,c[1]));
+ text('Attention decides what gets through.',640,630,44,{c:BLUE,a:show(t,c[2]+.4)})},
+setup:function(t,c){
+ text('be the test subject',640,170,64,{f:SCRIPT,c:BLUE,a:show(t,0)});
+ text('Count the blue passes',640,290,84,{c:BLUE,a:show(t,c[1])});
+ var a=show(t,c[1]+.8);dot(500,440,36,BLUE,a);dot(780,440,36,BLUE,a);dot(640,406,13,INK,a);
+ body('Ignore the grey ones.',640,560,44,show(t,c[1]+2.6))},
+demo:function(t){game(t,0)},
+reveal:function(t,c){
+ text('How many passes did you count?',640,300,58,{c:BLUE,a:show(t,c[0])*hide(t,c[2]-.4)});
+ text('Did you notice anything else?',640,430,44,{i:1,c:MUTED,a:show(t,c[1])*hide(t,c[2]-.4)});
+ if(t>=c[2]&&t<c[3]){g.save();g.globalAlpha*=show(t,c[2])*hide(t,c[3]-.5);game(4+Math.max(0,t-c[2]-.6)*1.7,show(t,c[2]+1.6));g.restore();
+  body('watch the grey square',640,665,36,show(t,c[2]+.3)*hide(t,c[3]-.5),MUTED)}
+ text('If you missed it,',640,320,62,{c:BLUE,a:show(t,c[3])});text('you’re in good company.',640,415,62,{c:BLUE,a:show(t,c[3]+.6)})},
+card1:function(t,c){text('so what just happened?',640,380,70,{f:SCRIPT,c:BLUE,a:show(t,c[0])*hide(t,c[1]-.6)});
+ g.save();g.globalAlpha*=show(t,c[1]-.5);card(t,c,0,'one','You see less than you think');g.restore()},
+gorilla:function(t,c){
+ head(t,'one','You see less than you think');
+ var m=c[2];
+ for(var i=0;i<20;i++){var x=280+(i%10)*80,y=270+Math.floor(i/10)*90,miss=i>=10&&t>m;
+  dot(x,y,26,miss?PALE:BLUE,show(t,c[0]+i*.07,.4));if(miss)ring(x,y,26,show(t,m))}
+ body('Count the basketball passes.',640,490,40,show(t,c[0]+.3)*hide(t,c[1]-.3));
+ body('Someone in a gorilla suit walks into the middle,',640,480,40,show(t,c[1])*hide(t,c[2]-.3));
+ body('beats their chest, and walks off.',640,535,40,show(t,c[1]+1.6)*hide(t,c[2]-.3));
+ body('About half of the viewers never noticed.',640,480,44,show(t,c[2]));
+ body('The counting had used up their attention.',640,545,40,show(t,c[3]+1),MUTED);
+ text('inattentional blindness',640,645,48,{i:1,c:BLUE,a:show(t,c[4]+1)})},
+fight:function(t,c){
+ head(t,'one','You see less than you think');
+ var rx=180+clamp((t-c[0])/(c[2]-c[0]))*920;
+ dot(rx+130,330,30,INK,show(t,c[0]));dot(rx,330,30,BLUE,show(t,c[0]));
+ var f=show(t,c[0]+1.5);[[600,280],[650,265],[628,312]].forEach(function(p,i){dot(p[0]+Math.sin(t*9+i*2)*9,p[1]+Math.cos(t*11+i)*7,24,GREY,f)});
+ body('a staged fight',640,215,30,f,MUTED);
+ text('More than 40%',640,450,76,{c:BLUE,a:show(t,c[1])});
+ body('never saw the fight, even in daylight.',640,530,42,show(t,c[1]+.5));
+ text('Your eyes being open is not the same as noticing.',640,645,42,{i:1,c:BLUE,a:show(t,c[2])})},
+police:function(t,c){
+ head(t,'one','You see less than you think');
+ text('Boston, 1995',640,235,44,{i:1,c:MUTED,a:show(t,c[1])});
+ var x=150+clamp((t-c[1])/(c[2]-c[1]+2))*980;
+ [[600,370],[660,355],[630,405]].forEach(function(p,i){dot(p[0]+Math.sin(t*9+i*2)*8,p[1]+Math.cos(t*11+i)*6,24,GREY,show(t,c[1]))});
+ dot(x+140,450,30,INK,show(t,c[1]));dot(x,450,30,BLUE,show(t,c[1]));
+ body('An officer chasing a suspect ran right past a beating.',640,550,38,show(t,c[1]+1.5)*hide(t,c[2]-.3));
+ body('He said he hadn’t seen it. He wasn’t believed.',640,550,38,show(t,c[2])*hide(t,c[3]-.3));
+ body('He was convicted of lying under oath,',640,550,38,show(t,c[3]));
+ body('later overturned on other grounds.',640,605,38,show(t,c[3]+.5))},
+stress:function(t,c){
+ head(t,'three','Two things at once is one, then the other');
+ var a=show(t,c[1]);for(var i=0;i<5;i++){var x=330+i*130;box(x,250,100,70,PALE,a,8);if(a>0){g.save();g.globalAlpha*=a;g.strokeStyle=BLUE;g.lineWidth=3;g.beginPath();g.moveTo(x,252);g.lineTo(x+50,292);g.lineTo(x+100,252);g.stroke();g.restore()}
+  dot(x+92,252,22,INK,show(t,c[1]+1.2+i*.5));text('?',x+92,253,28,{c:PAPER,a:show(t,c[1]+1.2+i*.5),still:1})}
+ text('finished faster, no more errors',640,420,46,{c:BLUE,a:show(t,c[2]+2)});
+ body('but with',640,500,36,show(t,c[3]),MUTED);
+ text('more stress and frustration',640,580,58,{c:INK,a:show(t,c[3]+.6)})},
+card2:function(t,c){text('and what you tune out?',640,380,70,{f:SCRIPT,c:BLUE,a:show(t,c[0])*hide(t,c[1]-.6)});
+ g.save();g.globalAlpha*=show(t,c[1]-.5);card(t,c,1,'two','What you ignore|still gets checked');g.restore()},
+party:function(t,c){
+ head(t,'two','What you ignore still gets checked');
+ var call=show(t,c[1]+1,.4),dim=1-.4*call;
+ [[250,310,'…the rent'],[1030,300,'…on Friday'],[300,540,'…and then'],[980,530,'…no way']].forEach(function(b,i){var a=show(t,c[0]+.5+i*.25)*dim*.75,w=Math.sin(t*2+i*2)*6;box(b[0]-120,b[1]-42+w,240,84,PALE,a,42);body(b[2],b[0],b[1]+w,36,a)});
+ var mine=show(t,c[0])*(1-call);box(450,365,380,100,BLUE,mine,50);body('your friend',640,415,44,mine,PAPER);
+ if(call>0){var s=1+Math.sin(clamp((t-c[1]-1)/.6)*Math.PI)*.12;g.save();g.translate(640,415);g.scale(s,s);box(-210,-60,420,120,INK,call,60);text('your name!',0,2,56,{c:PAPER,a:call,still:1});g.restore()}
+ body('And your head turns.',640,650,44,show(t,c[2]),BLUE)},
+ears:function(t,c){
+ head(t,'two','What you ignore still gets checked');
+ var a=show(t,c[0]);g.save();g.globalAlpha*=a;g.strokeStyle=INK;g.lineWidth=12;g.beginPath();g.arc(640,390,120,Math.PI,0);g.stroke();g.restore();
+ box(495,370,60,130,BLUE,a,28);box(725,370,60,130,PALE,a,28);
+ var f=show(t,c[1]);
+ for(var i=0;i<6;i++){var h=18+Math.abs(Math.sin(t*5+i))*62;box(440-i*42,435-h/2,16,h,BLUE,a,8);var k=18+Math.abs(Math.sin(t*4+i*2))*62;box(824+i*42,435-k/2,16,k,GREY,a*(1-f*.65),8)}
+ body('follow this one',325,540,36,a,BLUE);body('ignore this one',955,540,36,a,MUTED);
+ body('What was the other voice about? They couldn’t say.',640,610,40,show(t,c[1])*hide(t,c[2]-.3));
+ body('Their own name was more likely to get through.',640,640,42,show(t,c[2]),BLUE)},
+radio:function(t,c){
+ head(t,'two','What you ignore still gets checked');
+ var u=ease((t-c[0]-1)/2);box(340,310,600,20,PALE,show(t,c[0]),10);dot(900-440*u,320,34,BLUE,show(t,c[0]));
+ body('off',340,385,34,show(t,c[0]),MUTED);body('loud',940,385,34,show(t,c[0]),MUTED);
+ text('Turned down, not switched off.',640,465,46,{c:BLUE,a:show(t,c[0]+2)});
+ body('If a task is dull, move the distraction.',640,570,42,show(t,c[1]+.6));
+ body('Part of you will keep checking it.',640,635,38,show(t,c[1]+3),MUTED)},
+card3:function(t,c){text('what if you try both?',640,380,70,{f:SCRIPT,c:BLUE,a:show(t,c[0])*hide(t,c[1]-.6)});
+ g.save();g.globalAlpha*=show(t,c[1]-.5);card(t,c,2,'three','Two things at once|is usually one, then the other');g.restore()},
+switch:function(t,c){
+ head(t,'three','Two things at once is one, then the other');
+ [[300,'message'],[490,'meeting']].forEach(function(l){body(l[1],200,l[0],40,show(t,c[0]));box(310,l[0]-34,780,68,PALE,show(t,c[0]),34)});
+ var e=1.15,s=Math.max(0,t-c[0]-1),k=Math.floor(s/e),u=ease((s/e-k)*2),from=k%2?490:300,to=k%2?300:490;
+ if(k<7)dot(350+k*100+100*u,from+(to-from)*u,24,BLUE,show(t,c[0]+.8));else dot(1050,from,24,BLUE);
+ text('where was I?',520,395,34,{i:1,c:BLUE,a:show(t,c[1]+1.2)});text('what was said?',860,395,34,{i:1,c:BLUE,a:show(t,c[1]+2.6)});
+ body('Each switch takes effort.',640,620,44,show(t,c[2]))},
+driving:function(t,c){
+ head(t,'three','Two things at once is one, then the other');
+ var a=show(t,c[0]);box(120,500,1040,12,PALE,a,6);
+ var x=230+ease((t-c[0])/(c[2]-c[0]+3))*420;
+ box(x,420,220,60,BLUE,a,20);box(x+45,380,120,55,BLUE,a,22);dot(x+50,492,26,INK,a);dot(x+170,492,26,INK,a);
+ var l=show(t,c[1]+1.6);dot(1040,330,40,INK,l);dot(1040,330,26,CREAM,l);box(1033,370,14,130,INK,l,4);
+ text('a call, hands free or not',640,240,48,{c:BLUE,a:show(t,c[1])});
+ body('The trouble is the conversation',640,585,44,show(t,c[2]));body('more than your hands.',640,645,44,show(t,c[2]+.4))},
+take:function(t,c){
+ text('take this with you',640,115,66,{f:SCRIPT,c:BLUE,a:show(t,c[0])});
+ ['When it matters, make it what you’re looking for.','If a task is dull, move the distraction.','Before combining two things, ask if both need you.'].forEach(function(s,i){
+  var a=show(t,c[i+1]);box(140,220+i*140,1000,108,PAPER,a,14);text(String(i+1),205,274+i*140,48,{c:BLUE,a:a});text(s,665,274+i*140,36,{a:a})})},
+end:function(t,c){
+ text('That’s attention.',640,280,84,{c:BLUE,a:show(t,c[0])});rule(380,show(t,c[0]+.5,1.2));
+ text('next up',640,470,62,{f:SCRIPT,c:BLUE,a:show(t,c[0]+1.2)});text('Memory',640,570,70,{c:BLUE,a:show(t,c[0]+1.5)})}
+};
+var TOTAL=TIMES.reduce(function(n,s){return n+s.d},0);
+var seek=document.getElementById('seek'),btn=document.getElementById('play'),clock=document.getElementById('clock');
+seek.max=TOTAL;var now=0,playing=false,FADE=.8;
+function draw(){
+ g.globalAlpha=1;g.fillStyle=CREAM;g.fillRect(0,0,1280,720);
+ var t=Math.min(now,TOTAL-.01),i=0;while(t>=TIMES[i].d){t-=TIMES[i].d;i++}
+ var s=TIMES[i],inA=i?ease(t/FADE):1,outA=i<TIMES.length-1?1-ease((t-(s.d-FADE))/FADE):1;
+ g.save();g.globalAlpha=Math.min(inA,outA);g.translate(0,(1-inA)*24-(1-outA)*24);DRAW[s.n](t,s.c);g.restore();
+ seek.value=now;clock.textContent=m(now)+' / '+m(TOTAL)}
+function m(x){return Math.floor(x/60)+':'+('0'+Math.floor(x%60)).slice(-2)}
+var tip=document.getElementById('tip');
+/* time under the pointer, like a video site; the 8px is half the slider knob */
+function hover(e){var r=seek.getBoundingClientRect(),f=clamp((e.clientX-r.left-8)/(r.width-16));tip.textContent=m(f*TOTAL);tip.style.left=(8+f*(r.width-16))+'px';tip.hidden=false}
+seek.addEventListener('pointermove',hover);seek.addEventListener('pointerdown',hover);
+['pointerleave','pointerup','pointercancel'].forEach(function(n){seek.addEventListener(n,function(e){if(n!=='pointerup'||e.pointerType==='touch')tip.hidden=true})});
+var voice=new Audio('video-part1.m4a?v=1798595535');voice.preload='auto';
+function tick(){if(!playing)return;now=voice.currentTime;if(voice.ended)now=TOTAL;if(now>=TOTAL){now=TOTAL;set(false)}draw();if(playing)requestAnimationFrame(tick)}
+window.pauseVideo=function(){if(playing)set(false)};
+/* inside the course page: no heading, and tell the page to pause the other videos */
+if(/[?&]embed/.test(location.search)){var st=document.createElement('style');st.textContent='body{padding:0;background:transparent}h1{display:none}canvas{box-sizing:border-box}.bar{margin-top:8px}';document.head.appendChild(st)}
+function set(p){if(p&&parent!==window)parent.postMessage('viri-video-play',location.origin);playing=p;if(p){voice.currentTime=now;voice.play().catch(function(){set(false)})}else voice.pause();btn.textContent=p?'Pause':now>=TOTAL?'Replay':'Play';if(p)requestAnimationFrame(tick)}
+var fresh=true;
+function toggle(){if(fresh){now=0;fresh=false}if(!playing&&now>=TOTAL)now=0;set(!playing)}
+btn.onclick=toggle;C.onclick=toggle;
+seek.oninput=function(){fresh=false;now=+seek.value;if(playing&&now<TOTAL)voice.currentTime=now;draw()};
+now=3;draw();if(document.fonts)Promise.all(["400 40px 'Bodoni Moda'","italic 400 40px 'Bodoni Moda'","300 40px Jost","400 60px 'Mea Culpa'"].map(function(f){return document.fonts.load(f)})).then(draw);
+})();
+</script>
+</body></html>

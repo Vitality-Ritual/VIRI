@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIRI Night School: My Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:wght@400&family=Jost:wght@300;400;500&family=Mea+Culpa&display=swap">
+<style>
+:root{--blue:#345578;--cream:#f4eee2;--paper:#fbf8f1;--ink:#253140;--muted:#546c89;--pale:#d6e0ed;--light:#bed3e6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:300 17px/1.6 Jost,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:"Bodoni Moda",Georgia,serif;font-weight:400;line-height:1.15}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+a{color:inherit;text-decoration:none;cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;padding:18px max(20px,calc((100% - 1040px)/2));border-bottom:1px solid var(--pale)}
+.logo{font-size:28px;color:var(--blue);letter-spacing:.1em}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+nav button{font-size:14px;color:var(--muted);padding:4px 0;border-bottom:1px solid transparent}
+nav button.on{color:var(--blue);border-color:var(--blue)}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 80px}
+.script{font-family:"Mea Culpa",cursive;font-size:40px;color:var(--muted);line-height:.9}
+h1{font-size:clamp(36px,5vw,52px);color:var(--blue)}
+h2{font-size:28px;font-style:italic;margin:56px 0 18px;color:var(--blue);padding-bottom:8px;border-bottom:1px solid var(--light)}
+.note-i{font-family:"Bodoni Moda",serif;font-style:italic;color:var(--muted)}
+.go{margin-top:30px;background:var(--blue);color:var(--paper);padding:10px}
+.go>div{border:1px solid rgba(251,248,241,.45);padding:clamp(22px,4vw,40px);display:grid;gap:14px}
+.go .note-i{color:#d6e0ed}
+.go h3{font-size:clamp(30px,4.5vw,44px)}
+.bar{height:2px;background:rgba(127,150,180,.35)}
+.bar i{display:block;height:4px;margin-top:-1px;background:var(--light)}
+.btn{justify-self:start;background:var(--paper);color:var(--blue);padding:10px 28px;border-radius:40px;font-weight:400}
+.mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px}
+.mg{display:grid;grid-template-columns:150px 1fr;gap:20px;background:var(--cream);padding:16px}
+.mg-cover{aspect-ratio:3/4;padding:7px;background:var(--blue);color:var(--paper);display:flex;text-align:center}
+.mg.b .mg-cover{background:var(--light);color:var(--ink)}
+.mg-cover>span{flex:1;border:1px solid currentColor;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:6px}
+.mg-cover em{font:400 24px/1 "Mea Culpa",cursive}
+.mg-cover h3{font-size:20px}
+.mg-info{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mg-info .bar{background:rgba(52,85,120,.22)}.mg-info .bar i{background:var(--blue)}
+.mg-pct{font-size:15px}.mg-pct b{font:400 26px "Bodoni Moda",serif;color:var(--blue)}
+.mg-next{font-size:15px;line-height:1.45}.mg-next span{display:block;font:italic 400 14px "Bodoni Moda",serif;color:var(--muted)}
+.mg-btn{margin-top:auto;align-self:flex-start;border:1px solid var(--blue);color:var(--blue);border-radius:40px;padding:6px 20px;font-size:15px;font-weight:400}
+@media(max-width:480px){.mg{grid-template-columns:104px 1fr;gap:14px;padding:12px}.mg-cover h3{font-size:16px}.mg-cover em{font-size:20px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.cover{aspect-ratio:3/4;padding:9px;background:var(--blue);color:var(--paper);display:flex;text-align:center}
+.cover>span{flex:1;border:1px solid currentColor;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:12px}
+.cover h3{font-size:25px}
+.cover em{font:400 30px/1 "Mea Culpa",cursive}
+.cover:nth-child(4n+2){background:var(--cream);color:var(--blue)}
+.cover:nth-child(4n+3){background:var(--light);color:var(--ink)}
+.cover.soon{background:transparent;color:var(--muted);cursor:default}
+.lesson{display:grid;grid-template-columns:240px 1fr;gap:40px;margin-top:26px}
+.lesson ol{list-style:none}
+.lesson li{padding:13px 0;border-bottom:1px solid var(--pale);font-family:"Bodoni Moda",serif}
+.lesson li.on{font-style:italic;color:var(--blue)}
+.lesson h2{margin:0;border:0;padding:0;font-style:normal}
+select{display:none;width:100%;font:inherit;padding:11px;border:1px solid var(--light);background:var(--paper);color:var(--ink)}
+.tabs{display:flex;gap:28px;margin:16px 0 22px;border-bottom:1px solid var(--pale)}
+.tabs button{padding:0 0 8px}
+.tabs button.on{color:var(--blue);border-bottom:2px solid var(--blue)}
+.panel{min-height:220px;margin-bottom:20px;font-size:19px}
+.done{background:var(--blue);color:var(--paper)}
+.back{color:var(--muted);font-size:14px;margin-bottom:14px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 48px;margin:4px 0}.stats b{display:block;font:400 34px/1.1 'Bodoni Moda',serif}.stats span{font-size:14px;opacity:.85}
+.bar.big{margin:18px 0 8px}.lesson+*{}#lesson .bar i{background:var(--blue)}.meta{color:var(--muted);font-size:15px}
+@media(max-width:700px){.stats{gap:12px 26px}.stats b{font-size:27px}}
+.lhead{background:var(--blue);color:var(--paper);padding:10px;text-align:center}
+.lhead>div{border:1px solid rgba(251,248,241,.45);padding:28px 20px}
+.lhead h1{color:var(--paper)}
+.scr{font:400 30px/1 "Mea Culpa",cursive;font-style:normal;display:block}
+.it{font:italic 400 17px "Bodoni Moda",serif}.center{text-align:center;color:var(--muted)}
+#lesson .lhead .bar{max-width:420px;margin:18px auto 10px;background:rgba(251,248,241,.3)}#lesson .lhead .bar i{background:var(--paper)}
+.lhead .meta{color:var(--pale)}
+.lesson{grid-template-columns:250px 1fr;gap:22px;margin-top:22px;align-items:start}
+.weeks{background:var(--cream);padding:20px 18px}
+.side-t{font:italic 400 17px "Bodoni Moda",serif;color:var(--muted);margin-bottom:8px}
+.lesson li{padding:12px 10px;border-bottom:1px solid var(--light);line-height:1.3}
+.lesson li span,.lesson li small{display:block;font:300 13px Jost,sans-serif;color:var(--muted);font-style:normal}
+.lesson li.on{background:var(--paper);border:1px solid var(--blue)}
+.sheet{border:1px solid var(--blue);padding:7px;background:var(--paper);min-width:0}
+.sheet-in{border:1px solid var(--light);padding:clamp(18px,4vw,42px)}
+.sheet h2{text-align:center;font-size:clamp(28px,4vw,38px);margin:2px 0 10px}
+.choose{text-align:center;font-size:15px;color:var(--muted)}
+.sheet .tabs{justify-content:center;gap:0;border:0;margin:14px 0 26px}
+.sheet .tabs button{border:1px solid var(--blue);border-right-width:0;padding:7px 26px;color:var(--blue)}
+.sheet .tabs button:first-child{border-radius:40px 0 0 40px}.sheet .tabs button:last-child{border-radius:0 40px 40px 0;border-right-width:1px}
+.sheet .tabs button.on{background:var(--blue);color:var(--paper);border-bottom-width:1px}
+.sheet .panel{min-height:120px}
+.sheet .panel::first-letter{float:left;font:400 58px/.95 "Bodoni Moda",serif;color:var(--blue);padding:3px 8px 0 0}
+.try{background:var(--cream);padding:20px 24px;text-align:center;margin-bottom:18px}.try .scr{color:var(--blue)}
+.check{border-top:1px solid var(--light);border-bottom:1px solid var(--light);padding:22px 0;text-align:center}
+.check h3{font-size:22px;margin-bottom:10px}
+.check summary{cursor:pointer;color:var(--blue);text-decoration:underline;text-underline-offset:4px}.check details p{margin-top:10px}
+.src{padding:18px 0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+.next{color:var(--blue);font-family:"Bodoni Moda",serif;font-style:italic}
+@media(max-width:700px){.lesson{grid-template-columns:minmax(0,1fr)}.sheet .tabs button{padding:7px 20px}}
+.ask{text-align:center;font-size:26px;color:var(--blue);margin:40px 0 16px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.opts.two{grid-template-columns:1fr 1fr;max-width:720px;margin:0 auto 12px}
+.opts button{border:1px solid var(--light);padding:22px 16px;font:400 23px "Bodoni Moda",serif;color:var(--blue);background:var(--cream)}
+.opts button small{display:block;font:300 15px Jost,sans-serif;margin-top:6px;color:var(--ink)}
+.opts button.on{background:var(--blue);color:var(--paper);outline:1px solid var(--paper);outline-offset:-8px}.opts button.on small{color:var(--paper)}
+#front .btn{margin-top:30px;padding:12px 46px}
+.switch{margin-top:10px;font-size:14px;color:var(--pale)}.switch button{text-decoration:underline;text-underline-offset:3px}
+.plan .step{border:1px solid var(--light);padding:20px;margin-top:14px}
+.plan .step.ok{background:var(--cream)}.plan .step.ok h3 span{background:var(--blue);color:var(--paper)}
+.step h3{font-size:21px;color:var(--blue);margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.step h3 span{width:30px;height:30px;border-radius:50%;border:1px solid var(--blue);display:grid;place-items:center;font-size:15px;flex:none}
+.q{margin:14px 0}.q p{margin-bottom:8px}.q button{border:1px solid var(--light);background:var(--paper);border-radius:40px;padding:4px 16px;margin:0 6px 6px 0;font-size:15px}
+.q button.pick{border-color:var(--blue);background:var(--blue);color:var(--paper)}
+.step em{display:block;font:italic 400 15px "Bodoni Moda",serif;color:var(--muted)}
+.step label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--pale)}
+.step label select{display:block;width:auto;padding:6px 10px}
+.hint{font-size:15px;color:var(--muted)}
+textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--light);background:var(--paper);margin:10px 0;color:var(--ink)}
+.lesson li.lock{opacity:.5}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}.choices .mg-btn.on{background:var(--blue);color:var(--paper)}
+.lesson li{cursor:pointer}.lesson li.lock{cursor:default}.lesson li.on{background:none;border:0;border-bottom:1px solid var(--light)}.lesson li.view{background:var(--paper);border:1px solid var(--blue)}
+#lesson [hidden]{display:none!important}#weeknote{text-align:center;background:var(--cream);padding:18px;margin:14px 0}
+.next:disabled{opacity:.45;cursor:default}
+.wander,.is-wander .plan{display:none}.is-wander .wander{display:block}
+@media(max-width:700px){.opts,.opts.two{grid-template-columns:1fr}}
+header{background:var(--blue);border-bottom:0}header .logo{color:var(--paper)}header nav button{color:var(--pale)}header nav button.on{color:var(--paper);border-color:var(--paper)}
+header .logo,footer .logo{font-family:"Cormorant Garamond","Bodoni Moda",Georgia,serif;text-transform:uppercase;letter-spacing:.14em;font-size:31px;line-height:1}
+footer{background:var(--blue);color:var(--paper);text-align:center;padding:46px 20px 34px}
+footer .logo{color:var(--paper);display:block;margin-bottom:4px}
+footer nav{justify-content:center;gap:10px 30px;margin:26px 0;padding:18px 0;border-top:1px solid rgba(251,248,241,.3);border-bottom:1px solid rgba(251,248,241,.3);max-width:900px;margin-inline:auto}
+footer p{font-size:14px;opacity:.85;margin-top:8px}
+.tag{font-family:"Mea Culpa",cursive;font-size:30px;line-height:1}
+@media(max-width:700px){.lesson ol{display:none}select{display:block}.grid{grid-template-columns:1fr 1fr;gap:10px}.cover h3{font-size:20px}}
+[hidden]{display:none!important}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;margin:0 0 18px;color:#546c89}.crumbs a,.crumbs button{color:#345578;text-decoration:underline;text-underline-offset:3px;padding:0}.crumbs span[aria-current]{font-style:italic}
+</style><style>.top{position:fixed;top:0;left:0;right:0;z-index:30;height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 clamp(12px,3vw,32px);background:#fbf8f1;border-bottom:1px solid #bed3e6}.top-logo{font:400 26px 'Cormorant Garamond',serif;letter-spacing:.14em;color:#345578;text-decoration:none}.top nav{display:flex;gap:clamp(10px,2.4vw,28px)}.top nav a{font:400 11px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#345578;text-decoration:none;white-space:nowrap;padding:8px 0}@media(max-width:480px){.top nav{gap:10px}.top nav a{font-size:10px;letter-spacing:.06em}.top-logo{font-size:21px}}body{padding-top:56px}.top nav a[aria-current]{border-bottom:1px solid #345578}.who{background:none;border:0;padding:8px 0;font:inherit;font-size:14px;color:#345578;text-decoration:underline;cursor:pointer}.acct{display:flex;flex-wrap:wrap;gap:0 28px;margin:10px 0 0}.acct .who,.del-acct{font:300 14px Jost,sans-serif;text-underline-offset:4px}.del-acct{display:block;margin:56px 0 0;padding:8px 0;background:none;border:0;color:#546c89;text-decoration:underline;cursor:pointer}a.btn,a.mg-btn{display:inline-block;text-decoration:none}a.cover{text-decoration:none}</style></head><body><header class='top'><button type='button' class='burger' aria-label='Open menu' aria-expanded='false'><i></i><i></i><i></i></button><nav class='m-left' aria-label='Main'><a href='../#/read'>Read</a><a href='../#/tools'>Free Tools</a><a class='m-night' href='browse.html#guides' aria-current='page'>Night School</a></nav><a class='top-logo' href='../'>VIRI</a><nav class='m-right' aria-label='Secondary'><a class='m-desk' href='desk.html' hidden>My Desk</a><a href='../#/about'>About</a><a class='m-sub' href='../#/subscribe'>Subscribe</a></nav></header>
+<main><section id="desk">
+<div class="script" id="hi">welcome,</div><h1 id="who"></h1>
+<p class="acct"><button class="who" id="rename" type="button"></button> <button class="who" id="out" type="button" hidden>Sign out</button></p>
+<div class="go"><div id="left"></div></div>
+<h2 id="mh">My courses</h2><div class="mine" id="mine"></div>
+<h2>Explore</h2><div class="grid" id="grid"></div>
+</section></main>
+
+<script>(function(){
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function raw(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+var $=function(i){return document.getElementById(i)},name=raw('viri-mock-name');
+function hello(){$('who').textContent=name||'to your desk';$('hi').textContent=name?'welcome,':'welcome';$('rename').textContent=name?'Change your name':'Add your first name'}
+$('rename').onclick=function(){var v=prompt('What’s your first name?',name);if(v&&v.trim()){name=v.trim().slice(0,40);try{localStorage.setItem('viri-mock-name',name)}catch(e){}hello()}};hello();
+function count(o){var n=0;for(var k in o||{})n+=o[k].length;return n}
+var SIZE=[42,30,29,28],WSIZE=[16,17,16,14],FSIZE=4,NAMES=['How attention works','Memory','Habits','Your phone and you'],W=['one','two','three','four'];
+var month=0,next=-1,started=false;SIZE.forEach(function(s,i){var g=get('viri-week-'+(i+1));if(g){started=true;month+=Math.min(s,(g.answered||[]).length)}if(next<0&&!(g&&g.done))next=i});
+var courses=[],wkd=0,wkn=-1,wks=false;[1,2,3,4].forEach(function(n){var g=get('viri-wkd-'+n);if(g){wks=true;wkd+=Math.min(WSIZE[n-1],(g.answered||[]).length)}if(wkn<0&&!(g&&g.done))wkn=n-1});var fif=get('viri-fifteen'),last=get('viri-last');
+if(last&&!/^[\w-]+\.html(#[\w-]+)?$/.test(last.href))last=null;
+function on(p){return last&&last.href.indexOf(p)===0}
+if(started||on('week-'))courses.push({kind:'The month',pct:Math.round(month*100/SIZE.reduce(function(a,b){return a+b})),up:next<0?'All four parts are complete':'Part '+W[next]+': '+NAMES[next],href:on('week-')&&next>=0?last.href:'week-'+W[Math.max(0,next)]+'.html'});
+if(wks||on('weekend'))courses.push({kind:'The weekend',pct:Math.round(wkd*100/WSIZE.reduce(function(a,b){return a+b})),up:wkn<0?'The weekend is complete':(wkn<2?'Saturday: ':'Sunday: ')+NAMES[wkn],href:on('weekend')&&wkn>=0?last.href:['weekend','weekend-2','weekend-3','weekend-4'][Math.max(0,wkn)]+'.html'});
+if(fif||on('fifteen'))courses.push({kind:'15 minutes',pct:Math.min(100,Math.round((fif||[]).length*100/FSIZE)),up:on('fifteen')?last.title:'Attention, in short',href:on('fifteen')?last.href:'fifteen.html'});
+var here=last&&courses.filter(function(c){return c.href.split('#')[0]===last.href.split('#')[0]})[0]||courses[0];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var left=$('left');
+if(here){left.append(el('p','note-i','Where you left off'),el('h3','', 'The Brain and Attention'),el('p','',here.kind+': '+(last&&here.href===last.href?last.title:here.up)));var b=el('div','bar'),i=el('i');i.style.width=here.pct+'%';b.append(i);var st=el('div','stats'),one=el('div');one.append(el('b','',here.pct+'%'),el('span','','of questions answered'));st.append(one);var a=el('a','btn',here.pct>=100?'Read it again':'Keep going');a.href=here.href;left.append(b,st,a)}
+else{left.append(el('p','note-i','Nothing started yet'),el('h3','','Choose your first course'),el('p','','Your progress will show up here once you begin.'));var a=el('a','btn','Browse courses');a.href='browse.html#guides';left.append(a)}
+if(!courses.length){$('mh').hidden=true;$('mine').hidden=true}
+courses.forEach(function(c){var art=el('article','mg a');art.innerHTML='<div class="mg-cover"><span><em>night school</em><h3>The Brain and Attention</h3></span></div><div class="mg-info"><p class="note-i"></p><p class="mg-pct"><b></b> of questions answered</p><div class="bar"><i></i></div><p class="mg-next"><span>Up next</span></p><a class="mg-btn">Continue</a></div>';art.querySelector('.note-i').textContent=c.kind;art.querySelector('b').textContent=c.pct+'%';art.querySelector('.bar i').style.width=c.pct+'%';art.querySelector('.mg-next').append(c.pct>=100?'Finished. Open it any time.':c.up);var a=art.querySelector('.mg-btn');a.href=c.href;if(c.pct>=100)a.textContent='Read it again';$('mine').append(art)});
+["The Brain and Attention", "Running", "Sleep and Energy", "Inside Finance", "Personal Finance", "Nutrition", "How to Run a Business", "Strength Training", "Stress", "How AI Works"].forEach(function(t,i){var c=el(i?'div':'a',i?'cover soon':'cover');if(!i)c.href='browse.html#course=0';var s=el('span');s.append(el('em','',i?'coming soon':'night school'),el('h3','',t));c.append(s);$('grid').append(c)});
+})();</script><script>try{sessionStorage.setItem('viri-in-course','1')}catch(e){}</script><style id="mainmenu">header.top{position:fixed;top:0;left:0;right:0;z-index:40;height:56px;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 clamp(14px,4vw,48px);background:#f1ede3;border-bottom:1px solid #e2dccd}header.top nav{display:flex;align-items:center;gap:clamp(16px,2.4vw,40px)}header.top .m-right{justify-content:flex-end}header.top nav a{font:400 11px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#546c89;text-decoration:none;white-space:nowrap;padding:8px 0}header.top nav a[hidden]{display:none}header.top .m-sub{border:1px solid #c9bfb0;border-radius:40px;padding:9px 18px}header.top .top-logo{grid-column:2;font:400 27px 'Cormorant Garamond',serif;letter-spacing:.18em;color:#345578;text-decoration:none}header.top .burger{display:none}header.top .backto{grid-column:1/-1}header.top .backto[hidden]{display:none}
+@media(max-width:760px){header.top .burger{display:block;grid-column:3;grid-row:1;justify-self:end;background:none;border:0;padding:10px 4px;cursor:pointer}header.top .burger i{display:block;width:20px;height:1px;background:#345578;margin:5px 0}header.top .top-logo{grid-row:1}header.top .m-left,header.top .m-right{display:none;position:absolute;left:0;right:0;background:#f1ede3;padding:0 24px;flex-direction:column;align-items:flex-start;gap:4px}header.top.open .m-left{display:flex;top:100%;padding-top:12px}header.top.open .m-right{display:flex;top:calc(100% + 126px);padding-bottom:16px;border-bottom:1px solid #e2dccd}header.top nav a{font-size:12px;padding:10px 0;line-height:16px}header.top .m-sub{border:0;padding:10px 0}}</style><script id="menujs">(function(){var bar=document.querySelector('header.top'),desk=bar.querySelector('.m-desk'),btn=bar.querySelector('.burger');function set(o){bar.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)}
+function paint(){var s=false;try{s=!!localStorage.getItem('viri-mock-signed')}catch(e){}desk.hidden=!s;set(false)}
+btn.onclick=function(){set(!bar.classList.contains('open'))};document.addEventListener('click',function(e){if(!e.target.closest('.burger'))set(false)});addEventListener('pageshow',paint);paint()})();</script><script>(function(){var o=document.getElementById('out');try{o.hidden=!localStorage.getItem('viri-mock-signed')}catch(e){}o.onclick=function(){try{localStorage.removeItem('viri-mock-signed')}catch(e){}location.href='browse.html#guides'}})();</script><script src="ns-config.js"></script><script src="ns-auth.js"></script><viri-footer></viri-footer><script src="ns-footer.js"></script></body></html>
