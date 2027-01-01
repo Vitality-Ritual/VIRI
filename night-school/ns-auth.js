@@ -78,6 +78,19 @@
   }
   function course() { var n = ''; try { n = sessionStorage.getItem('viri-next') || ''; } catch (e) {} return /^weekend/.test(n) ? 'weekend' : 'month'; }
 
+  // show the login form with the address filled in, and say why
+  function already(email) {
+    ['join', 'login', 'forgot', 'check'].forEach(function (x) { document.getElementById('su-' + x).hidden = x !== 'login'; });
+    var login = document.getElementById('su-login');
+    login.querySelector('[type=email]').value = email;
+    document.querySelector('#su-forgot [type=email]').value = email;
+    var p = login.querySelector('.ns-have');
+    if (!p) { p = document.createElement('p'); p.className = 'ns-have'; p.setAttribute('role', 'alert'); login.insertBefore(p, login.querySelector('label')); }
+    p.textContent = 'You already have a VIRI account with this email. Log in below, or reset your password if you don’t remember it.';
+    say(login, '');
+    login.querySelector('[type=password]').focus();
+  }
+
   // capture phase on window, so this runs instead of the mock handlers
   window.addEventListener('submit', function (e) {
     var f = e.target;
@@ -95,6 +108,11 @@
           data: { first_name: val('[autocomplete=given-name]'), last_name: val('[autocomplete=family-name]'),
                   adult_confirmed_at: new Date().toISOString(), newsletter: boxes[1].checked } } })
           .then(function (r) {
+            // an address that already has an account: no email goes out, and the
+            // server says so with an empty identities list (or a plain error)
+            var u = r.data && r.data.user;
+            if ((r.error && (r.error.code === 'user_already_exists' || /already (been )?registered/i.test(r.error.message))) ||
+                (!r.error && u && u.identities && !u.identities.length)) return already(email);
             if (r.error) return say(f, r.error.message);
             document.getElementById('su-to').textContent = email;
             ['join', 'login', 'forgot', 'check'].forEach(function (x) { document.getElementById('su-' + x).hidden = x !== 'check'; });
